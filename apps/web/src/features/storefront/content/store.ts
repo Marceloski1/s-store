@@ -10,19 +10,13 @@ export const STORE_ADDRESSES = [
   {
     kind: "current",
     label: "Dirección actual",
-    value: "Colón 13415, entre Unión y Acacia, Cerro, Reparto Martí, La Habana",
-  },
-  {
-    kind: "upcoming",
-    label: "Próximamente",
-    value: "Jesús María 307, entre Picota y Curazao, Habana Vieja",
+    value: "Plaza de la revolucion, La Habana",
   },
 ] as const
 
 // TODO(store): revisar los contactos de WhatsApp y la información de sneakers que se ofrece
 export const WHATSAPP_CONTACTS = [
-  { label: "+53 5608 1252", href: "https://wa.me/5356081252" },
-  { label: "+53 5371 9152", href: "https://wa.me/5353719152" },
+  { label: "+53 55393216", href: "https://wa.me/55393216" },
 ] as const
 
 export const PRIMARY_WHATSAPP = WHATSAPP_CONTACTS[0]
