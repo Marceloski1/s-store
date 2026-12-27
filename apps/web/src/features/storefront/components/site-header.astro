@@ -1,78 +1,166 @@
 ---
-import { Search } from "lucide-react"
+import { MapPin, Menu, Search, X } from "lucide-react"
 import { WhatsappIcon } from "@workspace/ui/components/icons/whatsapp"
+import StoreLogo from "@/components/store-logo.astro"
 import ThemeToggle from "@/components/theme-toggle.astro"
 import {
   PRIMARY_WHATSAPP,
-  STORE_NAME,
+  STORE_HOURS,
+  STORE_STYLES,
 } from "@/features/storefront/content/store"
 const catalog = Astro.url.pathname.replace(/\/$/, "") === "/sneakers"
+const selected = catalog ? Astro.url.searchParams.getAll("category") : []
+const links = [
+  {
+    label: "Catálogo",
+    href: "/sneakers",
+    current: catalog && !selected.length,
+  },
+  ...STORE_STYLES.map(({ name, slug }) => ({
+    label: name,
+    href: `/sneakers?category=${slug}`,
+    current: selected.length === 1 && selected[0] === slug,
+  })),
+]
 ---
 
-<header class="bg-background">
+<a
+  href="#contenido"
+  class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-card focus:p-3"
+  >Saltar al contenido</a
+>
+<header>
+  <div class="bg-sidebar text-white">
+  </div>
   <div
-    class="mx-auto flex min-h-18 max-w-[1440px] items-center gap-1 px-4 sm:min-h-22 sm:gap-5 sm:px-8 lg:px-16"
+    class="mx-auto flex max-w-[1680px] items-center gap-1 px-4 py-3 sm:gap-3 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-12 lg:py-4"
   >
     <a
       href="/"
-      class="mr-1 shrink-0 text-lg font-black tracking-tight whitespace-nowrap min-[375px]:mr-3 min-[375px]:text-xl sm:mr-2 sm:text-3xl lg:mr-8"
-      >{STORE_NAME}</a
+      aria-label="S-Store, inicio"
+      class="mr-auto shrink-0 rounded-lg"
     >
-    <nav aria-label="Tienda" class="mr-auto flex gap-7 text-sm font-semibold">
-      <a
-        href="/sneakers"
-        aria-current={catalog ? "page" : undefined}
-        class="py-3 hover:text-primary aria-[current]:text-primary aria-[current]:underline aria-[current]:underline-offset-8"
-        >Catálogo</a
-      >
-      <a href="#contacto" class="hidden py-3 hover:text-primary md:block"
-        >Contacto</a
-      >
-    </nav>
-    {
-      !catalog && (
-        <form
-          action="/sneakers"
-          role="search"
-          class="hidden h-11 w-full max-w-72 items-center rounded-full bg-muted pl-5 focus-within:ring-2 focus-within:ring-ring lg:flex"
-        >
-          <label for="site-search" class="sr-only">
-            Buscar modelo o referencia
-          </label>
-          <input
-            id="site-search"
-            name="q"
-            type="search"
-            placeholder="Modelo o referencia"
-            class="min-w-0 grow text-sm outline-none placeholder:text-muted-foreground"
-          />
-          <button
-            aria-label="Buscar"
-            class="grid size-11 place-items-center rounded-full hover:bg-accent hover:text-primary"
-          >
-            <Search size={18} />
-          </button>
-        </form>
-      )
-    }
-    {
-      !catalog && (
-        <a
-          href="/sneakers#catalog-search"
-          class="grid size-10 place-items-center lg:hidden"
-          aria-label="Buscar en el catálogo"
-        >
-          <Search size={19} />
-        </a>
-      )
-    }
-    <ThemeToggle />
-    <a
-      href={PRIMARY_WHATSAPP.href}
-      aria-label="WhatsApp"
-      class="flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-primary text-sm font-bold text-primary-foreground hover:bg-primary/90 sm:px-5"
-    >
-      <WhatsappIcon size={19} /><span class="hidden sm:inline">WhatsApp</span>
+      <StoreLogo class="w-24 sm:w-32 lg:w-36" />
     </a>
+    <nav
+      aria-label="Tienda"
+      class="hidden items-center gap-6 text-[15px] font-semibold lg:flex xl:gap-9"
+    >
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            aria-current={link.current ? "page" : undefined}
+            class="border-b-2 border-transparent py-3 hover:border-foreground aria-[current]:border-primary aria-[current]:text-primary"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+    <div class="flex items-center justify-end gap-0.5 sm:gap-1">
+      {
+        !catalog && (
+          <form
+            action="/sneakers"
+            role="search"
+            class="mr-2 hidden h-11 items-center rounded-full bg-muted pr-4 focus-within:ring-2 focus-within:ring-ring hover:bg-accent sm:flex lg:hidden xl:flex"
+          >
+            <button
+              aria-label="Buscar"
+              class="grid size-11 place-items-center rounded-full hover:bg-accent"
+            >
+              <Search size={20} />
+            </button>
+            <input
+              aria-label="Buscar modelo o referencia"
+              name="q"
+              type="search"
+              placeholder="Buscar"
+              maxlength="100"
+              class="w-28 bg-transparent text-sm outline-none 2xl:w-40"
+            />
+          </form>
+        )
+      }
+      {
+        !catalog && (
+          <a
+            href="/sneakers#catalog-search"
+            aria-label="Buscar en el catálogo"
+            class="grid size-11 place-items-center rounded-full hover:bg-muted sm:hidden lg:grid xl:hidden"
+          >
+            <Search size={21} />
+          </a>
+        )
+      }
+      <ThemeToggle />
+      <a
+        href={PRIMARY_WHATSAPP.href}
+        aria-label="WhatsApp"
+        class="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
+        ><WhatsappIcon size={21} /></a
+      >
+      <button
+        id="nav-open"
+        class="grid size-11 place-items-center rounded-full hover:bg-muted lg:hidden"
+        aria-label="Abrir menú"
+        aria-haspopup="dialog"
+        aria-controls="store-menu"><Menu size={24} /></button
+      >
+    </div>
   </div>
 </header>
+<dialog
+  id="store-menu"
+  aria-label="Menú de la tienda"
+  class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(90vw,380px)] rounded-l-3xl bg-card px-6 py-5 text-card-foreground backdrop:bg-black/50"
+>
+  <div class="flex items-center justify-between">
+    <StoreLogo class="w-28" />
+    <form method="dialog">
+      <button
+        aria-label="Cerrar menú"
+        class="grid size-11 place-items-center rounded-full bg-muted"
+        ><X size={22} /></button>
+    </form>
+  </div>
+  <nav
+    aria-label="Secciones"
+    class="mt-8 flex flex-col divide-y text-xl font-bold"
+  >
+    {
+      links.map((link) => (
+        <a
+          href={link.href}
+          aria-current={link.current ? "page" : undefined}
+          class="py-4 aria-[current]:text-primary"
+        >
+          {link.label}
+        </a>
+      ))
+    }
+    <a href="#contacto" class="py-4">Contacto</a>
+  </nav>
+</dialog>
+<script>
+  const menu = document.querySelector<HTMLDialogElement>("#store-menu")!
+  document
+    .querySelector("#nav-open")!
+    .addEventListener("click", () => menu.showModal())
+  menu.addEventListener("click", (event) => {
+    if (
+      (event.target instanceof Element && event.target.closest("a")) ||
+      event.clientX < menu.getBoundingClientRect().left
+    )
+      menu.close()
+  })
+  matchMedia("(min-width:64rem)").addEventListener("change", (event) => {
+    if (event.matches) menu.close()
+  })
+</script>
+<style>
+  :global(html:has(#store-menu[open])) {
+    overflow: hidden;
+  }
+</style>

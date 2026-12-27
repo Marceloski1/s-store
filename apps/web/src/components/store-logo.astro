@@ -1,0 +1,39 @@
+---
+import { Image } from "astro:assets"
+import logo from "@/assets/s-store.png"
+import { STORE_NAME } from "@/features/storefront/content/store"
+
+interface Props {
+  class?: string
+  inverse?: boolean
+}
+const { class: className, inverse = false } = Astro.props
+---
+
+<span class:list={["brand", { inverse }, className]}>
+  <Image src={logo} alt={STORE_NAME} width={420} quality={96} loading="eager" />
+</span>
+
+<style>
+  /* Keep the original file intact and frame the mark inside its white margins. */
+  .brand {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1400 / 526;
+    mix-blend-mode: multiply;
+  }
+  img {
+    position: absolute;
+    max-width: none;
+    width: 109.72%;
+    height: auto;
+    left: -5%;
+    top: -41%;
+  }
+  .inverse,
+  :global(.dark) .brand {
+    mix-blend-mode: screen;
+    filter: invert(1) hue-rotate(180deg);
+  }
+</style>

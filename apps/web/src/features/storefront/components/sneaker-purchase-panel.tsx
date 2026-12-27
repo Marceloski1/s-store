@@ -55,7 +55,7 @@ export function SneakerPurchasePanel({ sneaker }: { sneaker: SneakerDetail }) {
   return (
     <div className="flex min-w-0 flex-col gap-5 wrap-anywhere">
       <div className="space-y-2">
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+        <h1 className="store-title text-4xl sm:text-5xl lg:text-6xl">
           {sneaker.name}
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -110,7 +110,7 @@ export function SneakerPurchasePanel({ sneaker }: { sneaker: SneakerDetail }) {
       <div className="flex flex-wrap gap-2">
         <a
           href={whatsappLink(message)}
-          className="flex min-h-13 grow items-center justify-center gap-2 rounded-full bg-primary px-3 text-sm font-bold text-primary-foreground hover:bg-primary/90"
+          className="flex min-h-13 grow items-center justify-center gap-2 rounded-full bg-primary px-4 text-[15px] font-bold text-primary-foreground hover:bg-primary/90"
         >
           <WhatsappIcon size={20} />{" "}
           {available ? "Consultar por WhatsApp" : "Consultar reposición"}

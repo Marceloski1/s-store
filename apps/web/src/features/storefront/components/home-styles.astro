@@ -3,30 +3,31 @@ import { ArrowUpRight } from "lucide-react"
 import { STORE_STYLES } from "@/features/storefront/content/store"
 ---
 
-<section class="mx-auto max-w-[1440px] px-4 py-10 sm:px-8 lg:px-16 lg:py-14">
-  <h2 class="mb-5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+<section class="mx-auto max-w-[1680px] px-4 py-12 sm:px-8 lg:px-12 lg:py-20">
+  <h2 class="store-title mb-5 text-3xl sm:mb-6 sm:text-[2.6rem]">
     Compra por estilo
   </h2>
-  <div class="grid gap-4 sm:grid-cols-3 lg:gap-6">
+  <div class="grid gap-4 sm:grid-cols-3">
     {
       STORE_STYLES.map((style) => (
         <a
           href={`/sneakers?category=${style.slug}`}
-          class="group relative flex aspect-[2.7] items-end justify-between overflow-hidden rounded-2xl bg-sidebar p-5 text-white sm:aspect-[1.35] lg:p-6"
+          class="group relative flex aspect-[1.8] items-end overflow-hidden rounded-2xl bg-sidebar p-5 text-white sm:aspect-[.9] lg:aspect-[1.12] lg:p-8"
         >
           <img
             src={`/${style.slug}.jpg`}
             alt=""
-            class="absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+            loading="lazy"
+            class="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
           />
-          <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
-          <span class="relative text-2xl font-bold tracking-tight lg:text-3xl">
+          <span class="absolute inset-0 bg-linear-to-t from-black/75 to-transparent to-60%" />
+          <span class="relative flex w-full items-center justify-between gap-2 text-2xl font-extrabold tracking-tight lg:text-3xl">
             {style.name}
+            <ArrowUpRight
+              size={26}
+              className="motion-safe:transition-transform motion-safe:group-hover:-translate-y-1"
+            />
           </span>
-          <ArrowUpRight
-            size={20}
-            className="relative size-10 rounded-full bg-white p-2.5 text-[#102347] motion-safe:transition-transform motion-safe:group-hover:-translate-y-1"
-          />
         </a>
       ))
     }

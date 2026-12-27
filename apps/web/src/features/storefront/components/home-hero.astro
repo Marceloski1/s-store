@@ -1,28 +1,33 @@
 ---
+import { Image } from "astro:assets"
 import { ArrowRight } from "lucide-react"
+import campaign from "@/assets/costa-azul.png"
 ---
 
-<section class="mx-auto max-w-[1440px] px-3 sm:px-5 lg:px-8">
+<section class="mx-auto max-w-[1680px] px-3 sm:px-6 lg:px-8">
   <div
-    class="campaign flex flex-col items-center overflow-hidden rounded-3xl md:flex-row lg:rounded-4xl"
+    class="campaign relative isolate overflow-hidden rounded-3xl bg-[#041730] text-white"
   >
-    <div
-      class="relative z-10 flex w-full flex-col items-start px-6 pt-8 sm:px-10 md:w-[46%] md:py-10 md:pr-0 lg:pl-14"
-    >
-      <h1
-        class="text-[clamp(2.15rem,10.6vw,4.5rem)] leading-[.98] font-black tracking-[-.04em] md:text-[min(5.65vw,5.1rem)]"
-      >
-        Encuentra <br /><em class="text-[#153fa5]">tu par ideal.</em>
-      </h1>
+    <Image
+      src={campaign}
+      widths={[960, 1440, 2098]}
+      sizes="(max-width: 639px) 196vw, (min-width: 1680px) 1620px, 100vw"
+      alt=""
+      loading="eager"
+      fetchpriority="high"
+      quality={88}
+      class="poster"
+    />
+    <div class="copy relative flex flex-col items-start">
+      <h1 class="store-title">Marca<br class="hidden sm:block" /> tu paso.</h1>
       <p
-        class="mt-5 max-w-96 text-base leading-relaxed text-[#253b60] lg:text-lg"
+        class="mt-4 max-w-[32ch] text-base leading-snug font-medium text-balance lg:mt-5 lg:text-lg"
       >
-        Elige tu modelo y talla. Coordina la entrega o la recogida en La Habana
-        por WhatsApp.
+        Elige tu par y coordina la entrega por WhatsApp.
       </p>
       <a
         href="/sneakers"
-        class="group mt-6 inline-flex h-13 items-center gap-6 rounded-full bg-[#153fa5] px-6 font-bold text-white hover:bg-[#0d2a73]"
+        class="group mt-5 inline-flex h-12 items-center gap-5 rounded-full bg-white px-6 text-[15px] font-bold text-[#081832] hover:bg-[#dbeaff] focus-visible:outline-white lg:mt-7 lg:h-13"
       >
         Ver catálogo <ArrowRight
           size={20}
@@ -30,53 +35,59 @@ import { ArrowRight } from "lucide-react"
         />
       </a>
     </div>
-    <img
-      src="/calzado-portada.webp"
-      alt=""
-      fetchpriority="high"
-      width="1536"
-      height="1024"
-      class="w-full max-md:mt-1 md:w-[54%]"
-    />
   </div>
 </section>
 <style>
   .campaign {
-    color: #0b1c39;
-    background: linear-gradient(155deg, #edf5ff 20%, #c5e0ff 58%, #84aeeb);
+    display: grid;
+    align-items: center;
   }
-  img {
-    mask-image: linear-gradient(to bottom, transparent, black 17%);
+  .poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 68% 50%;
+    z-index: -1;
   }
-  @media (min-width: 48rem) {
+  .copy {
+    padding: 2.5rem 5%;
+  }
+  h1 {
+    font-size: clamp(3.75rem, 7.2vw, 6rem);
+  }
+  @media (min-width: 40rem) {
     .campaign {
-      background: linear-gradient(108deg, #edf5ff, #c8e2ff 58%, #84aeeb);
+      min-height: clamp(22rem, 36vw, 37rem);
     }
-    img {
-      mask-image: linear-gradient(to right, transparent, black 9%);
+    .copy {
+      background: linear-gradient(90deg, rgb(2 15 35 / 0.5), transparent 52%);
+      align-self: stretch;
+      justify-content: center;
     }
-  }
-  @media (min-width: 48rem) and (max-width: 68rem) {
-    img {
-      mask-image:
-        linear-gradient(to bottom, transparent, black 6% 96%, transparent),
-        linear-gradient(to right, transparent, black 9%);
-      mask-composite: intersect;
+    .copy p {
+      max-width: min(33vw, 32ch);
     }
   }
-  @media (min-width: 64rem) {
+  @media (max-width: 39.99rem) {
     .campaign {
-      border-bottom-right-radius: 6rem;
+      padding-top: 70%;
     }
-  }
-  @media (min-width: 90rem) {
-    img {
-      mask-image: linear-gradient(
-        to right,
-        transparent,
-        black 9% 92%,
-        transparent
-      );
+    .poster {
+      height: auto;
+      aspect-ratio: 1.32;
+      object-position: 79% center;
+      mask-image: linear-gradient(black 78%, transparent 100%);
+    }
+    .copy {
+      padding: 1rem 1.35rem 1.65rem;
+    }
+    h1 {
+      font-size: clamp(2.45rem, 11.65vw, 4.75rem);
+    }
+    .copy p {
+      margin-top: 0.65rem;
     }
   }
 </style>

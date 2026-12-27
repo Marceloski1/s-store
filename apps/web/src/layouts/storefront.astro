@@ -1,4 +1,5 @@
 ---
+import "@fontsource/anton/latin-400.css"
 import "@workspace/ui/globals.css"
 import Theme from "@/components/theme.astro"
 
@@ -20,7 +21,7 @@ const fullTitle = `${title} · ${STORE_NAME}`
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta property="og:site_name" content={STORE_NAME} />
@@ -33,9 +34,20 @@ const fullTitle = `${title} · ${STORE_NAME}`
     class="flex min-h-screen flex-col bg-background text-foreground antialiased"
   >
     <SiteHeader />
-    <main class="grow">
+    <main id="contenido" class="grow">
       <slot />
     </main>
     <SiteFooter />
   </body>
 </html>
+
+<style is:global>
+  .store-title {
+    font-family: "Anton", var(--font-family-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    line-height: 1.04;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+</style>

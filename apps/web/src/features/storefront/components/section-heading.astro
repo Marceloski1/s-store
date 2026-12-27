@@ -12,12 +12,12 @@ const { title, linkLabel, linkHref, class: className = "" } = Astro.props
 ---
 
 <div class:list={["flex flex-wrap items-end justify-between gap-4", className]}>
-  <h2 class="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
+  <h2 class="store-title text-3xl sm:text-[2.6rem]">{title}</h2>
   {
     linkLabel && linkHref && (
       <a
         href={linkHref}
-        class="flex items-center gap-2 text-xs font-extrabold tracking-[0.1em] text-primary uppercase hover:underline"
+        class="flex items-center gap-2 text-sm font-semibold hover:underline"
       >
         {linkLabel}
         <ChevronRightIcon size={15} strokeWidth={2.1} />

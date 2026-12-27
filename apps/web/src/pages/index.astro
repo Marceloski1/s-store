@@ -6,11 +6,11 @@ import HomeStyles from "@/features/storefront/components/home-styles.astro"
 import { STORE_INTRO } from "@/features/storefront/content/store"
 import StorefrontLayout from "@/layouts/storefront.astro"
 
-const featured = await listFeatured(4).catch(() => [])
+const featured = await listFeatured(8).catch(() => [])
 ---
 
 <StorefrontLayout title="Inicio" description={STORE_INTRO}>
   <HomeHero />
-  <HomeStyles />
   {featured.length > 0 && <HomeFeatured sneakers={featured} />}
+  <HomeStyles />
 </StorefrontLayout>

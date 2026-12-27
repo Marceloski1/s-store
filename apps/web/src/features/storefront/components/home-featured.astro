@@ -1,30 +1,83 @@
 ---
-import { alternatingTone } from "@workspace/ui/lib/tones"
-
-import type { SneakerSummary } from "@/features/storefront/api/types"
-import SectionHeading from "@/features/storefront/components/section-heading.astro"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import SneakerCard from "@/features/storefront/components/sneaker-card.astro"
-
+import type { SneakerSummary } from "@/features/storefront/api/types"
 interface Props {
   sneakers: SneakerSummary[]
 }
-
 const { sneakers } = Astro.props
 ---
 
 <section
-  class="mx-auto flex max-w-[1440px] flex-col gap-7 px-4 pb-16 sm:px-8 lg:px-16"
+  aria-labelledby="new-title"
+  class="mx-auto max-w-[1680px] px-4 pt-10 sm:px-8 lg:px-12 lg:pt-14"
 >
-  <SectionHeading
-    title="Modelos destacados"
-    linkLabel="Todo el catálogo"
-    linkHref="/sneakers"
-  />
-  <div class="grid grid-cols-2 gap-x-4 gap-y-7 lg:grid-cols-4 lg:gap-6">
+  <div class="mb-5 flex items-center justify-between gap-3 sm:mb-6">
+    <h2 id="new-title" class="store-title text-3xl sm:text-[2.6rem]">
+      Novedades
+    </h2>
+    <div class="flex items-center gap-2">
+      <a
+        class="mr-2 text-sm font-semibold underline decoration-1 underline-offset-4 hover:text-primary sm:mr-5"
+        href="/sneakers">Ver todo</a
+      >
+      <div id="new-controls" hidden class="flex gap-2">
+        <button
+          type="button"
+          aria-label="Modelos anteriores"
+          aria-controls="new-models"
+          class="grid size-10 place-items-center rounded-full bg-muted hover:bg-accent disabled:opacity-40 sm:size-11"
+          ><ChevronLeft size={21} /></button
+        >
+        <button
+          type="button"
+          aria-label="Modelos siguientes"
+          aria-controls="new-models"
+          class="grid size-10 place-items-center rounded-full bg-muted hover:bg-accent disabled:opacity-40 sm:size-11"
+          ><ChevronRight size={21} /></button
+        >
+      </div>
+    </div>
+  </div>
+  <ul
+    id="new-models"
+    class="relative -m-1 grid snap-x snap-mandatory scroll-px-1 auto-cols-[78%] grid-flow-col gap-4 overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none] sm:auto-cols-[calc((100%-1rem)/2)] lg:auto-cols-[calc((100%-2rem)/3)] xl:auto-cols-[calc((100%-3rem)/4)]"
+  >
     {
-      sneakers.map((sneaker, index) => (
-        <SneakerCard sneaker={sneaker} tone={alternatingTone(index)} />
+      sneakers.map((sneaker) => (
+        <li class="grid min-w-0 snap-start">
+          <SneakerCard sneaker={sneaker} />
+        </li>
       ))
     }
-  </div>
+  </ul>
 </section>
+<script>
+  const rail = document.querySelector<HTMLUListElement>("#new-models")
+  const controls = document.querySelector<HTMLDivElement>("#new-controls")
+  if (rail && controls) {
+    const [previous, next] = controls.querySelectorAll("button")
+    const update = () => {
+      const end = rail.scrollWidth - rail.clientWidth
+      controls.hidden = end <= 1
+      previous.disabled = rail.scrollLeft <= 1
+      next.disabled = rail.scrollLeft >= end - 1
+    }
+    const move = (direction: number) => {
+      const step =
+        rail.children[0].getBoundingClientRect().width +
+        parseFloat(getComputedStyle(rail).columnGap)
+      rail.scrollBy({
+        left: step * direction,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      })
+    }
+    previous.onclick = () => move(-1)
+    next.onclick = () => move(1)
+    rail.addEventListener("scroll", update, { passive: true })
+    new ResizeObserver(update).observe(rail)
+    update()
+  }
+</script>

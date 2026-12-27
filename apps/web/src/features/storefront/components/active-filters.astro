@@ -12,7 +12,7 @@ const { filters } = Astro.props
 
 {
   filters.length > 0 && (
-    <div class="flex flex-wrap items-center gap-2 pt-4">
+    <div class="flex flex-wrap items-center gap-2">
       {filters.map((filter) => (
         <a
           href={filter.href}

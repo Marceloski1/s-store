@@ -1,4 +1,5 @@
 ---
+import StoreLogo from "@/components/store-logo.astro"
 import { ChatBubbleIcon } from "@workspace/ui/components/icons/chat-bubble"
 
 import {
@@ -16,14 +17,12 @@ const year = new Date().getFullYear()
   id="contacto"
   class="rounded-t-3xl bg-sidebar text-sidebar-foreground lg:rounded-t-4xl"
 >
-  <div class="mx-auto max-w-[1440px] px-4 pt-14 sm:px-8 lg:px-16">
+  <div class="mx-auto max-w-[1680px] px-4 pt-14 sm:px-8 lg:px-12">
     <div class="grid gap-10 md:grid-cols-3">
       <div class="flex flex-col gap-3">
-        <span
-          class="font-display text-3xl font-black tracking-tight text-sidebar-accent-foreground"
+        <a href="/" class="w-fit rounded-lg"
+          ><StoreLogo inverse class="w-40" /></a
         >
-          {STORE_NAME}
-        </span>
         <p class="max-w-[300px] text-sm leading-relaxed">
           Calzado deportivo, elegante y cómodo. {STORE_TAGLINE}.
         </p>
