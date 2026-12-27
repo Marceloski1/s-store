@@ -2,16 +2,16 @@
 
 Fecha: 2026-09-22
 
-Metodología: comparación de los routers reales del backend (`apps/saury-backend/src/saury_backend/**/presentation/http/*.py`) contra el cliente API generado por OpenAPI (`apps/web/src/lib/api/schema.ts`, regenerado en el commit `10f6c3c`, posterior al último cambio de backend) y el uso real en `apps/web/src/services/**` y `apps/web/src/features/**`. Al usar `openapi-fetch` con tipos generados, los mismatches de tipos "clásicos" (snake_case/camelCase, string vs number) quedan bloqueados por el compilador, así que el foco estuvo en gaps funcionales y de diseño.
+Metodología: comparación de los routers reales del backend (`apps/s-store-backend/src/s_store_backend/**/presentation/http/*.py`) contra el cliente API generado por OpenAPI (`apps/web/src/lib/api/schema.ts`, regenerado en el commit `10f6c3c`, posterior al último cambio de backend) y el uso real en `apps/web/src/services/**` y `apps/web/src/features/**`. Al usar `openapi-fetch` con tipos generados, los mismatches de tipos "clásicos" (snake_case/camelCase, string vs number) quedan bloqueados por el compilador, así que el foco estuvo en gaps funcionales y de diseño.
 
 ## 1. Endpoints del backend NO integrados en el frontend
 
 | Endpoint | Archivo backend | Evidencia |
 |---|---|---|
-| `GET /brands/{brand_id}` | `apps/saury-backend/src/saury_backend/catalog/presentation/http/brands.py:46-48` | `apps/web/src/services/admin-services/brand.ts` solo usa list/create/update/remove; nunca `GET /{brand_id}` |
-| `GET /categories/{category_id}` | `apps/saury-backend/src/saury_backend/catalog/presentation/http/categories.py:49-51` | `apps/web/src/services/admin-services/category.ts` no lo invoca |
-| `GET /sneakers/{sneaker_id}` | `apps/saury-backend/src/saury_backend/catalog/presentation/http/sneakers.py:102-104` | `apps/web/src/services/admin-services/sneaker.ts` solo usa `by-slug/{slug}`, nunca por id |
-| `DELETE /sneakers/{sneaker_id}` | `apps/saury-backend/src/saury_backend/catalog/presentation/http/sneakers.py:136-143` | No hay llamada `DELETE("/sneakers/{sneaker_id}"` en `apps/web/src`; la UI admin solo permite archivar/publicar/despublicar, no borrar |
+| `GET /brands/{brand_id}` | `apps/s-store-backend/src/s_store_backend/catalog/presentation/http/brands.py:46-48` | `apps/web/src/services/admin-services/brand.ts` solo usa list/create/update/remove; nunca `GET /{brand_id}` |
+| `GET /categories/{category_id}` | `apps/s-store-backend/src/s_store_backend/catalog/presentation/http/categories.py:49-51` | `apps/web/src/services/admin-services/category.ts` no lo invoca |
+| `GET /sneakers/{sneaker_id}` | `apps/s-store-backend/src/s_store_backend/catalog/presentation/http/sneakers.py:102-104` | `apps/web/src/services/admin-services/sneaker.ts` solo usa `by-slug/{slug}`, nunca por id |
+| `DELETE /sneakers/{sneaker_id}` | `apps/s-store-backend/src/s_store_backend/catalog/presentation/http/sneakers.py:136-143` | No hay llamada `DELETE("/sneakers/{sneaker_id}"` en `apps/web/src`; la UI admin solo permite archivar/publicar/despublicar, no borrar |
 
 **Llamadas rotas (frontend → endpoint inexistente):** ninguna encontrada. Todos los paths usados en `apps/web/src/services/**` tienen contraparte real en `schema.ts`/backend.
 
@@ -27,7 +27,7 @@ Comparados `CommonErrorCode` (`packages/python/shared/src/shared/domain/errors.p
 
 ## 3. Roles / autorización (severidad media — hallazgo de diseño, no de contrato)
 
-`require_role` en `apps/saury-backend/src/saury_backend/identity/presentation/http/dependencies.py:62-65` usa **igualdad estricta** (`user.role != role.value`), sin jerarquía de roles: un `SUPER_ADMIN` recibe 403 en los endpoints `require_admin` (brands/categories/sneakers/colorways/images).
+`require_role` en `apps/s-store-backend/src/s_store_backend/identity/presentation/http/dependencies.py:62-65` usa **igualdad estricta** (`user.role != role.value`), sin jerarquía de roles: un `SUPER_ADMIN` recibe 403 en los endpoints `require_admin` (brands/categories/sneakers/colorways/images).
 
 El frontend (`apps/web/src/features/auth/api/permissions.ts:19-24`) refleja esto correctamente: la regla `{ prefix: "/admin", roles: [Role.ADMIN] }` excluye a `SUPER_ADMIN` de todo el panel excepto `/admin/usuarios`. Ambos lados son **consistentes entre sí**, pero es una decisión de producto no documentada explícitamente en `specs/007-admin-auth/spec.md`: un super-admin no puede gestionar catálogo, solo usuarios. Vale la pena confirmar si es intencional.
 
@@ -35,7 +35,7 @@ El frontend (`apps/web/src/features/auth/api/permissions.ts:19-24`) refleja esto
 
 - **Paginación**: `DEFAULT_PAGE_SIZE=20` / `MAX_PAGE_SIZE=100` (`packages/python/shared/src/shared/domain/pagination.py`) coinciden con las constantes usadas en frontend (`apps/web/src/features/admin/api/sneakers.ts:26-27`).
 - **Filtro de precio**: el backend exige `CURRENCY_REQUIRED` si hay `min_price`/`max_price` sin `currency`; el frontend evita el error activamente (`apps/web/src/features/storefront/api/sneakers.ts:200-212`, `hasPriceFilter` gate).
-- **Upload de imágenes**: el nombre de campo `file` en `FormData` (`apps/web/src/services/admin-services/image.ts:11`) coincide con el parámetro `file: UploadFile` de `read_image_upload` (`apps/saury-backend/.../image_upload.py:31`).
+- **Upload de imágenes**: el nombre de campo `file` en `FormData` (`apps/web/src/services/admin-services/image.ts:11`) coincide con el parámetro `file: UploadFile` de `read_image_upload` (`apps/s-store-backend/.../image_upload.py:31`).
 - **Enums**: `Role`, `Gender`, `Currency`, `SneakerStatus`, `SneakerSort`, `ErrorCode` se re-exportan desde el `schema.ts` generado, por lo que no hay deriva posible mientras se regenere tras cada cambio de backend.
 
 ## Resumen de acciones sugeridas (sin implementar)
@@ -64,26 +64,26 @@ uv sync
 ### 2. Base de datos
 
 ```bash
-docker compose -f apps/saury-backend/compose.yaml up -d
+docker compose -f apps/s-store-backend/compose.yaml up -d
 ```
 
-Levanta PostgreSQL 18 en `localhost:5434` con usuario `sauri`, contraseña `sauri` y base `sauri_store_dev`.
+Levanta PostgreSQL 18 en `localhost:5434` con usuario `s_store`, contraseña `s_store` y base `s_store_dev`.
 
 ### 3. Variables de entorno
 
 Los `.env*` están ignorados por git; se parte de los `.env.example`.
 
-`apps/saury-backend/.env.development`:
+`apps/s-store-backend/.env.development`:
 
 ```env
-DATABASE_URL=postgresql://sauri:sauri@localhost:5434/sauri_store_dev
+DATABASE_URL=postgresql://s_store:s_store@localhost:5434/s_store_dev
 DATABASE_ECHO=false
 DATABASE_POOLED=false
 CORS_ORIGINS=["http://localhost:4321"]
 CLOUDINARY_CLOUD_NAME=<tu-cloud-name>
 CLOUDINARY_API_KEY=<tu-api-key>
 CLOUDINARY_API_SECRET=<tu-api-secret>
-CLOUDINARY_FOLDER=sauri-store/development
+CLOUDINARY_FOLDER=s-store/development
 JWT_SECRET=<cadena-larga-aleatoria>
 JWT_EXPIRES_MINUTES=480
 ```
@@ -98,7 +98,7 @@ Sin `JWT_SECRET` en desarrollo se genera uno aleatorio en cada arranque, lo que 
 
 ### 4. Migraciones y usuario administrador
 
-Desde `apps/saury-backend`:
+Desde `apps/s-store-backend`:
 
 ```bash
 uv run alembic upgrade head
@@ -112,7 +112,7 @@ El CLI pide la contraseña de forma oculta, o la lee de la variable `SUPER_ADMIN
 En dos terminales, desde la raíz:
 
 ```bash
-uv run saury-backend
+uv run s-store-backend
 pnpm dev
 ```
 
@@ -131,7 +131,7 @@ El navegador llama a `/api/*` del propio frontend, que reenvía la petición al 
 | Tests del backend | `uv run pytest` |
 | Lint, formato y tipos del frontend | `pnpm lint`, `pnpm format`, `pnpm typecheck` |
 | Regenerar tipos de la API (con el backend levantado) | `pnpm --filter web api:types` |
-| Nueva migración | `uv run alembic revision --autogenerate -m "mensaje"` desde `apps/saury-backend` |
+| Nueva migración | `uv run alembic revision --autogenerate -m "mensaje"` desde `apps/s-store-backend` |
 
 ### Notas
 

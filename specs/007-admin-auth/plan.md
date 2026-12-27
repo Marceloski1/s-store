@@ -7,7 +7,7 @@
 | Feature | `identity` en el backend con las mismas capas que `catalog` | Constitución I.1 |
 | Contraseñas | Argon2id (`argon2-cffi`) detrás del puerto `PasswordHasher` | Estándar actual; dominio sin dependencias |
 | Token | JWT HS256 (`PyJWT`) detrás del puerto `TokenService`; claims `sub`, `role`, `exp` | Sin estado en servidor |
-| Transporte | Cookie `saury_session` HTTP-only, `SameSite=Lax`, `Secure` en producción, `Path=/` | No accesible desde JS |
+| Transporte | Cookie `s_store_session` HTTP-only, `SameSite=Lax`, `Secure` en producción, `Path=/` | No accesible desde JS |
 | Caducidad | 8 h (`JWT_EXPIRES_MINUTES`) | Jornada de trabajo |
 | Validación de sesión | En cada petición se carga el usuario; si no existe o está inactivo → 401 | RF-08 |
 | Autorización | Dependencias FastAPI `require_role(Role.ADMIN)` / `require_role(Role.SUPER_ADMIN)` aplicadas por router | RF-04 |

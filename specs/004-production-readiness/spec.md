@@ -10,7 +10,7 @@ Hoy todo funciona en local (Postgres en Docker, `.env.development`). Los `.env.p
 
 ## Requisitos funcionales
 
-- **RF-01** Base de datos en **Neon** con la connection string *pooled* configurada en `apps/saury-backend/.env.production` (o en el gestor de secretos del hosting).
+- **RF-01** Base de datos en **Neon** con la connection string *pooled* configurada en `apps/s-store-backend/.env.production` (o en el gestor de secretos del hosting).
 - **RF-02** Verificar el funcionamiento de asyncpg con el pooler de Neon (PgBouncer en modo transacción y sentencias preparadas); si falla, desactivar la caché de sentencias (`statement_cache_size=0` / `prepared_statement_cache_size=0`).
 - **RF-03** Migraciones Alembic aplicadas contra Neon como paso explícito del despliegue, usando la conexión directa (no pooled).
 - **RF-04** CORS restringido: `allow_origins` con el dominio real, `allow_methods` y `allow_headers` explícitos; eliminar `TODO(cors)` en `main.py`.

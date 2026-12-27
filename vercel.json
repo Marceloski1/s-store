@@ -13,8 +13,8 @@
       ]
     },
     "api": {
-      "root": "apps/saury-backend/",
-      "entrypoint": "src/saury_backend/asgi.py"
+      "root": "apps/s-store-backend/",
+      "entrypoint": "src/s_store_backend/asgi.py"
     }
   },
   "rewrites": [

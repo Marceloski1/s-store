@@ -1,4 +1,4 @@
-# Specs · sauri-store
+# Specs · s-store
 
 Este directorio aplica **Spec-Driven Development (SDD)**: ningún trabajo se implementa sin una especificación aprobada.
 
@@ -25,7 +25,7 @@ Estados: `Borrador` → `Aprobada` → `En progreso` → `Hecha` · `Diferida`.
 
 ## Ya implementado (referencia)
 
-- Monorepo pnpm (`apps/web`, `packages/node/ui`) + workspace uv (`apps/saury-backend`, `packages/python/shared`).
+- Monorepo pnpm (`apps/web`, `packages/node/ui`) + workspace uv (`apps/s-store-backend`, `packages/python/shared`).
 - Backend Clean Architecture con CRUD de `Brand` y `Category`, paginación, errores de dominio → HTTP, Alembic y settings por entorno.
 - Postgres local con Docker Compose y CORS configurable.
 - UI de pruebas en Astro + React conectada a la API con cliente tipado desde OpenAPI.

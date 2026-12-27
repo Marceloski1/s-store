@@ -1,25 +1,25 @@
 [project]
-name = "sauri-store"
+name = "s-store"
 version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
-    "saury-backend",
+    "s-store-backend",
     "shared",
 ]
 
 [tool.uv.sources]
-saury-backend = { workspace = true }
+s-store-backend = { workspace = true }
 shared = { workspace = true }
 
 [tool.uv.workspace]
 members = [
-    "apps/saury-backend",
+    "apps/s-store-backend",
     "packages/python/shared",
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["apps/saury-backend/tests", "packages/python/shared/tests"]
-pythonpath = ["apps/saury-backend/tests"]
+testpaths = ["apps/s-store-backend/tests", "packages/python/shared/tests"]
+pythonpath = ["apps/s-store-backend/tests"]
 addopts = ["--import-mode=importlib"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
