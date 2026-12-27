@@ -19,12 +19,12 @@ const mainImage = sneaker.images[0] ?? null
       image={mainImage}
       width={1100}
       eager
-      class="aspect-[5/4] max-h-[560px] w-full rounded-xl"
+      class="aspect-[3/2] max-h-[560px] w-full rounded-2xl"
       glyphClass="w-[72%]"
     />
     {
       sneaker.badge && sneaker.badge !== SneakerBadge.SOLD_OUT && (
-        <span class="absolute top-4 left-4 rounded-md bg-foreground px-3 py-1.5 text-xs font-bold text-background">
+        <span class="absolute top-4 left-4 rounded-full bg-foreground px-3 py-1.5 text-xs font-bold text-background">
           {SNEAKER_BADGE_LABELS[sneaker.badge]}
         </span>
       )
@@ -42,7 +42,11 @@ const mainImage = sneaker.images[0] ?? null
             aria-pressed={index === 0}
             class="w-1/5 max-w-24 overflow-hidden rounded-lg border-2 border-transparent hover:border-input aria-pressed:border-primary"
           >
-            <SneakerPhoto image={image} width={180} class="aspect-square" />
+            <SneakerPhoto
+              image={image}
+              width={180}
+              class="aspect-square [&_img]:object-cover"
+            />
           </button>
         ))}
       </div>

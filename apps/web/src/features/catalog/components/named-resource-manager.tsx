@@ -80,7 +80,7 @@ export function NamedResourceManager({
                   onChange={(event) =>
                     resource.setPageSize(Number(event.target.value))
                   }
-                  className="h-9 border border-input bg-background px-2 font-semibold text-foreground"
+                  className="h-10 rounded-lg border border-input bg-background px-2 font-semibold text-foreground"
                 >
                   {[10, 20, 50].map((size) => (
                     <option key={size} value={size}>

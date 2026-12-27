@@ -1,4 +1,5 @@
 ---
+import { SearchX, ShoppingBag } from "lucide-react"
 import { PRIMARY_WHATSAPP } from "@/features/storefront/content/store"
 import { alternatingTone } from "@workspace/ui/lib/tones"
 
@@ -9,12 +10,13 @@ interface Props {
   items: SneakerSummary[]
   loadFailed: boolean
   retryHref?: string
+  filtered?: boolean
 }
 
-const { items, loadFailed, retryHref } = Astro.props
+const { items, loadFailed, retryHref, filtered = false } = Astro.props
 
 const actionClass =
-  "mt-2 flex h-12 items-center rounded-lg bg-primary px-6 text-sm font-bold text-primary-foreground"
+  "mt-2 flex h-12 items-center rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground hover:bg-primary/90"
 ---
 
 {
@@ -36,12 +38,24 @@ const actionClass =
     </div>
   ) : items.length === 0 ? (
     <div class="flex flex-col items-center gap-3 px-4 py-16 text-center">
-      <span class="font-display text-2xl font-extrabold">Sin resultados</span>
+      {filtered ? (
+        <SearchX size={36} className="text-muted-foreground" />
+      ) : (
+        <ShoppingBag size={36} className="text-muted-foreground" />
+      )}
+      <h2 class="text-2xl font-extrabold tracking-tight">
+        {filtered ? "Sin resultados" : "Aún no hay modelos"}
+      </h2>
       <p class="max-w-[360px] text-sm text-muted-foreground">
-        Prueba con otra búsqueda o quita algún filtro.
+        {filtered
+          ? "Prueba con otra búsqueda o quita algún filtro."
+          : "Escríbenos para consultar los modelos y tallas disponibles."}
       </p>
-      <a href={PRIMARY_WHATSAPP.href} class={actionClass}>
-        Pedir ayuda por WhatsApp
+      <a
+        href={filtered ? "/sneakers" : PRIMARY_WHATSAPP.href}
+        class={actionClass}
+      >
+        {filtered ? "Ver todo el catálogo" : "Consultar por WhatsApp"}
       </a>
     </div>
   ) : (

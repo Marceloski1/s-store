@@ -29,9 +29,11 @@ const fullTitle = `${title} · ${STORE_NAME}`
     <meta property="og:type" content="website" />
     <Theme />
   </head>
-  <body class="min-h-screen bg-background text-foreground antialiased">
+  <body
+    class="flex min-h-screen flex-col bg-background text-foreground antialiased"
+  >
     <SiteHeader />
-    <main>
+    <main class="grow">
       <slot />
     </main>
     <SiteFooter />

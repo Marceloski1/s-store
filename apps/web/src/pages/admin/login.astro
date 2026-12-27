@@ -18,7 +18,7 @@ const nextPath = safeNextPath(Astro.url.searchParams.get("next"))
     <title>Acceso al panel · {STORE_NAME}</title>
     <Theme />
   </head>
-  <body class="min-h-screen bg-background text-foreground antialiased">
+  <body class="min-h-screen bg-muted text-foreground antialiased">
     <div class="grid min-h-screen items-center">
       <LoginPanel nextPath={nextPath} />
     </div>

@@ -17,7 +17,7 @@ const { filters } = Astro.props
         <a
           href={filter.href}
           aria-label={`Quitar filtro ${filter.label}`}
-          class="flex min-h-9 items-center gap-2 rounded-md border border-accent bg-accent px-3 text-[13px] font-bold wrap-anywhere text-primary hover:border-primary"
+          class="flex min-h-9 items-center gap-2 rounded-full border border-accent bg-accent px-3 text-[13px] font-bold wrap-anywhere text-primary hover:border-primary"
         >
           {filter.label}
           <CloseIcon strokeWidth={2.6} />

@@ -79,7 +79,11 @@ const filters = activeFilterChips(query, facets)
           <div class="mt-5 grid items-start gap-5 lg:grid-cols-[256px_minmax(0,1fr)] lg:gap-8">
             <CatalogFilters facets={facets} selected={query} />
             <div class="min-w-0">
-              <CatalogResults items={catalog.items} loadFailed={false} />
+              <CatalogResults
+                items={catalog.items}
+                loadFailed={false}
+                filtered={filters.length > 0}
+              />
               {catalog.pages > 1 && (
                 <CatalogPagination query={query} pages={catalog.pages} />
               )}

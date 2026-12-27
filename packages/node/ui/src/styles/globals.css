@@ -52,10 +52,10 @@
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
+    --radius-xl: calc(var(--radius) + 0.25rem);
+    --radius-2xl: calc(var(--radius) + 0.625rem);
+    --radius-3xl: calc(var(--radius) + 1rem);
+    --radius-4xl: calc(var(--radius) + 1.5rem);
 }
 
 :root {
@@ -68,12 +68,12 @@
     --card-foreground: oklch(0.219 0.054 259);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.219 0.054 259);
-    --primary: oklch(0.384 0.155 263.1);
+    --primary: oklch(0.432 0.181 263.1);
     --primary-foreground: oklch(1 0 0);
     --secondary: oklch(0.976 0.006 264.5);
     --secondary-foreground: oklch(0.219 0.054 259);
     --muted: oklch(0.976 0.006 264.5);
-    --muted-foreground: oklch(0.521 0.046 260);
+    --muted-foreground: oklch(0.48 0.044 260);
     --accent: oklch(0.954 0.019 266);
     --accent-foreground: oklch(0.384 0.155 263.1);
     --surface: oklch(0.976 0.006 264.5);
@@ -91,7 +91,7 @@
     --chart-3: oklch(0.632 0.145 259);
     --chart-4: oklch(0.752 0.098 258);
     --chart-5: oklch(0.862 0.024 262.1);
-    --radius: 0.125rem;
+    --radius: 0.75rem;
     --sidebar: oklch(0.219 0.054 259);
     --sidebar-foreground: oklch(0.86 0.025 258);
     --sidebar-primary: oklch(0.384 0.155 263.1);
@@ -155,7 +155,16 @@
 }
 
 @layer base {
-  :root { color-scheme: light; }
+  :root {
+    color-scheme: light;
+    scrollbar-color: var(--input) transparent;
+  }
+  :where(input, textarea)::placeholder { color: var(--muted-foreground); }
+  @media (prefers-reduced-motion: no-preference) {
+    :where(a, button, input, textarea, select, summary) {
+      transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+    }
+  }
   :root.dark { color-scheme: dark; }
   ::selection { background-color: var(--primary); color: var(--primary-foreground); }
   button:enabled, select:enabled, summary { cursor: pointer; }

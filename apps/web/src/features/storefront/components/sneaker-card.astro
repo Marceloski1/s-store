@@ -15,7 +15,8 @@ interface Props {
 
 const { sneaker, tone = SurfaceTone.TINT } = Astro.props
 
-const imageClass = "aspect-square rounded-xl"
+const imageClass =
+  "aspect-[4/3] rounded-xl sm:rounded-2xl [&_img]:object-cover motion-safe:[&_img]:transition-transform motion-safe:[&_img]:duration-300 motion-safe:group-hover:[&_img]:scale-105"
 const BADGE_CLASSES: Record<SneakerBadge, string> = {
   [SneakerBadge.NEW]: "bg-foreground text-background",
   [SneakerBadge.LAST_SIZES]: "bg-primary text-primary-foreground",
@@ -33,7 +34,7 @@ const soldOut = sneaker.badge === SneakerBadge.SOLD_OUT
 
 <a
   href={`/sneakers/${sneaker.slug}`}
-  class="group flex min-w-0 flex-col gap-3 hover:text-primary"
+  class="group flex min-w-0 flex-col gap-3 rounded-xl hover:text-primary"
 >
   <div class="relative">
     <SneakerPhoto
@@ -47,7 +48,7 @@ const soldOut = sneaker.badge === SneakerBadge.SOLD_OUT
       badge && (
         <span
           class:list={[
-            "absolute top-3 left-3 px-2.5 py-1.5 text-[10px] font-extrabold tracking-[0.12em] uppercase",
+            "absolute top-2 left-2 rounded-full px-2.5 py-1.5 text-[11px] font-bold sm:top-3 sm:left-3",
             badge.class,
           ]}
         >
@@ -86,7 +87,7 @@ const soldOut = sneaker.badge === SneakerBadge.SOLD_OUT
 
     <span
       class:list={[
-        "pt-1 text-base font-extrabold sm:text-lg",
+        "mt-auto pt-1 text-base font-extrabold sm:text-lg",
         soldOut ? "text-muted-foreground" : "text-foreground",
       ]}
     >

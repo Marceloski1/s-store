@@ -66,7 +66,7 @@ const tabs = data
     ]
   : []
 const control =
-  "h-11 min-w-0 rounded-lg border border-input bg-background px-2 text-sm placeholder:text-muted-foreground"
+  "h-11 min-w-0 rounded-lg border border-input bg-background px-3 text-sm placeholder:text-muted-foreground"
 ---
 
 <AdminLayout title="Modelos" active={AdminSection.SNEAKERS}>
@@ -82,21 +82,19 @@ const control =
   {
     data ? (
       <section class="overflow-hidden rounded-xl border bg-card">
-        <div class="flex flex-wrap items-center justify-between gap-x-4 border-b px-3 sm:px-5">
+        <div class="flex flex-wrap items-center justify-between gap-x-4 px-3 pt-3 sm:px-5 sm:pt-5">
           <nav
             aria-label="Estado del modelo"
-            class="grid w-full grid-cols-2 sm:flex sm:w-auto sm:gap-3"
+            class="grid w-full grid-cols-2 gap-1 rounded-xl bg-muted p-1 sm:flex sm:w-auto"
           >
             {tabs.map((tab) => (
               <a
                 href={href(1, tab.value)}
                 aria-current={tab.value === status ? "page" : undefined}
-                class="flex min-h-12 items-center justify-center gap-2 border-b-2 border-transparent px-2 text-sm font-semibold text-muted-foreground hover:text-primary aria-[current]:border-primary aria-[current]:text-primary"
+                class="flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-1 text-[13px] font-semibold text-muted-foreground hover:text-primary aria-[current]:bg-card aria-[current]:text-primary aria-[current]:shadow-sm sm:px-3 sm:text-sm"
               >
                 {tab.label}{" "}
-                <span class="rounded-md bg-muted px-1.5 py-0.5 text-xs tabular-nums">
-                  {tab.count}
-                </span>
+                <span class="text-xs tabular-nums">{tab.count}</span>
               </a>
             ))}
           </nav>

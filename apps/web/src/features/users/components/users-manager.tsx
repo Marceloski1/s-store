@@ -21,8 +21,8 @@ export function UsersManager({
           role={users.error ? "alert" : "status"}
           className={
             users.error
-              ? "border border-destructive/40 bg-destructive/10 px-4 py-3 text-[13px] font-semibold text-destructive"
-              : "border border-success/40 bg-success/10 px-4 py-3 text-[13px] font-semibold text-success"
+              ? "rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-[13px] font-semibold text-destructive"
+              : "rounded-lg border border-success/40 bg-success/10 px-4 py-3 text-[13px] font-semibold text-success"
           }
         >
           {users.error ?? users.notice}

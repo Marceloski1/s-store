@@ -44,7 +44,7 @@ export function UsersTable({
 
   return (
     <section className={sectionClass}>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto rounded-xl">
         <table className="w-full border-collapse max-lg:block">
           <thead className="max-lg:hidden">
             <tr className="bg-muted">
@@ -79,8 +79,8 @@ export function UsersTable({
                     <span
                       className={
                         user.is_active
-                          ? "bg-success/15 px-2 py-1 text-[11px] font-extrabold tracking-[0.06em] text-success uppercase"
-                          : "bg-muted px-2 py-1 text-[11px] font-extrabold tracking-[0.06em] text-muted-foreground uppercase"
+                          ? "rounded-full bg-success/15 px-2.5 py-1 text-[11px] font-extrabold tracking-[0.06em] text-success uppercase"
+                          : "rounded-full bg-muted px-2.5 py-1 text-[11px] font-extrabold tracking-[0.06em] text-muted-foreground uppercase"
                       }
                     >
                       {user.is_active ? "Activo" : "Inactivo"}
@@ -169,7 +169,7 @@ export function UsersTable({
                             <button
                               type="submit"
                               disabled={disabled}
-                              className="h-9 bg-primary px-3 text-[11px] font-extrabold tracking-[0.06em] text-primary-foreground uppercase hover:bg-primary/90 disabled:opacity-60"
+                              className="h-10 rounded-lg bg-primary px-3 text-[11px] font-extrabold tracking-[0.06em] text-primary-foreground uppercase hover:bg-primary/90 disabled:opacity-60"
                             >
                               Guardar
                             </button>

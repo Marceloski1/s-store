@@ -120,7 +120,7 @@ export function SneakerEditor({
               onMove={(imageId, index) => void editor.moveImage(imageId, index)}
             />
           ) : (
-            <section className="flex flex-col gap-2 border border-dashed border-border bg-card p-5">
+            <section className="flex flex-col gap-2 rounded-xl border border-dashed border-border bg-card p-5">
               <h2 className="text-[15px] font-extrabold">
                 Colores, tallas y fotos
               </h2>

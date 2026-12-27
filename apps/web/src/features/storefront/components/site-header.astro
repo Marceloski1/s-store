@@ -9,13 +9,13 @@ import {
 const catalog = Astro.url.pathname.replace(/\/$/, "") === "/sneakers"
 ---
 
-<header class="border-b bg-background">
+<header class="bg-background">
   <div
-    class="mx-auto flex min-h-16 max-w-[1440px] items-center gap-1 px-4 sm:min-h-20 sm:gap-5 sm:px-8 lg:px-16"
+    class="mx-auto flex min-h-18 max-w-[1440px] items-center gap-1 px-4 sm:min-h-22 sm:gap-5 sm:px-8 lg:px-16"
   >
     <a
       href="/"
-      class="mr-1 shrink-0 text-lg font-black tracking-tight whitespace-nowrap min-[375px]:text-xl sm:mr-2 sm:text-3xl lg:mr-8"
+      class="mr-1 shrink-0 text-lg font-black tracking-tight whitespace-nowrap min-[375px]:mr-3 min-[375px]:text-xl sm:mr-2 sm:text-3xl lg:mr-8"
       >{STORE_NAME}</a
     >
     <nav aria-label="Tienda" class="mr-auto flex gap-7 text-sm font-semibold">
@@ -34,7 +34,7 @@ const catalog = Astro.url.pathname.replace(/\/$/, "") === "/sneakers"
         <form
           action="/sneakers"
           role="search"
-          class="hidden h-11 w-full max-w-72 items-center rounded-lg bg-muted pl-4 focus-within:ring-2 focus-within:ring-ring lg:flex"
+          class="hidden h-11 w-full max-w-72 items-center rounded-full bg-muted pl-5 focus-within:ring-2 focus-within:ring-ring lg:flex"
         >
           <label for="site-search" class="sr-only">
             Buscar modelo o referencia
@@ -48,7 +48,7 @@ const catalog = Astro.url.pathname.replace(/\/$/, "") === "/sneakers"
           />
           <button
             aria-label="Buscar"
-            class="grid size-11 place-items-center hover:text-primary"
+            class="grid size-11 place-items-center rounded-full hover:bg-accent hover:text-primary"
           >
             <Search size={18} />
           </button>
@@ -70,7 +70,7 @@ const catalog = Astro.url.pathname.replace(/\/$/, "") === "/sneakers"
     <a
       href={PRIMARY_WHATSAPP.href}
       aria-label="WhatsApp"
-      class="flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-bold text-primary-foreground hover:bg-primary/90 sm:px-5"
+      class="flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-primary text-sm font-bold text-primary-foreground hover:bg-primary/90 sm:px-5"
     >
       <WhatsappIcon size={19} /><span class="hidden sm:inline">WhatsApp</span>
     </a>
