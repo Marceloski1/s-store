@@ -42,7 +42,13 @@ function toRow(
   }
 }
 
-type ListFilters = { q?: string; brand_id?: string[]; category_id?: string[] }
+type ListFilters = {
+  q?: string
+  brand_id?: string[]
+  category_id?: string[]
+  sort?: SneakerSort
+  descending?: boolean
+}
 
 export async function listAdminSneakers(
   status: SneakerStatus | null,
@@ -55,8 +61,8 @@ export async function listAdminSneakers(
     status,
     page,
     size,
-    sort: SneakerSort.CREATED_AT,
-    descending: true,
+    sort: filters.sort ?? SneakerSort.CREATED_AT,
+    descending: filters.descending ?? true,
   })
   // Reuse the current page's total and request only one item for each other count.
   function count(state: SneakerStatus) {

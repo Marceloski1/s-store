@@ -1,3 +1,6 @@
+import { ReferenceSort } from "@/lib/api/schema"
+import { Button } from "@workspace/ui/components/button"
+import { fieldClass } from "@/features/admin/components/editor-styles"
 import { useState } from "react"
 
 import {
@@ -45,6 +48,45 @@ export function NamedResourceManager({
           isSaving={resource.isSaving}
           onSubmit={resource.create}
         />
+        <form
+          aria-label={`Buscar en ${title}`}
+          className="grid grid-cols-[1fr_auto] gap-2 border-t pt-4 lg:grid-cols-[1fr_auto_auto]"
+          onSubmit={(event) => {
+            event.preventDefault()
+            const data = new FormData(event.currentTarget)
+            const order = String(data.get("order"))
+            setEditingId(null)
+            resource.setFilters({
+              q: String(data.get("q")).trim() || undefined,
+              sort: order.startsWith("slug")
+                ? ReferenceSort.SLUG
+                : ReferenceSort.NAME,
+              descending: order.endsWith("-desc"),
+            })
+          }}
+        >
+          <input
+            type="search"
+            name="q"
+            maxLength={100}
+            placeholder="Nombre o URL"
+            aria-label={`Buscar ${title.toLowerCase()}`}
+            className={`${fieldClass} col-span-2 lg:col-span-1`}
+          />
+          <select
+            aria-label={`Ordenar ${title.toLowerCase()}`}
+            name="order"
+            className="h-11 grow rounded-lg border border-input bg-background px-2 text-sm"
+          >
+            <option value="name">Nombre A–Z</option>
+            <option value="name-desc">Nombre Z–A</option>
+            <option value="slug">URL A–Z</option>
+            <option value="slug-desc">URL Z–A</option>
+          </select>
+          <Button variant="outline" type="submit">
+            Filtrar
+          </Button>
+        </form>
         {resource.error && (
           <p role="alert" className="text-xs text-destructive">
             {resource.error}

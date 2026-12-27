@@ -6,6 +6,7 @@ import { apiClient, SERVER_API_ORIGIN } from "@/lib/api/client"
 
 type RequestContext = {
   cookie: string | null
+  clientAddress: string
 }
 
 const requestContext = new AsyncLocalStorage<RequestContext>()
@@ -22,7 +23,8 @@ function installServerMiddleware() {
         API_URL.replace(/\/$/, "")
       )
       const headers = new Headers(request.headers)
-      const cookie = requestContext.getStore()?.cookie
+      const { cookie, clientAddress } = requestContext.getStore() ?? {}
+      if (clientAddress) headers.set("x-forwarded-for", clientAddress)
       if (cookie) headers.set("cookie", cookie)
       return new Request(target, {
         method: request.method,
@@ -34,10 +36,10 @@ function installServerMiddleware() {
   })
 }
 
-export function withRequestCookie<T>(
-  cookie: string | null,
+export function withApiContext<T>(
+  context: RequestContext,
   callback: () => T
 ): T {
   installServerMiddleware()
-  return requestContext.run({ cookie }, callback)
+  return requestContext.run(context, callback)
 }

@@ -33,6 +33,10 @@ const CANNOT_MANAGE_USER_REASONS: Partial<Record<string, string>> = {
 }
 
 export const ERROR_MESSAGES: Record<ErrorCode, ErrorTranslator> = {
+  [ErrorCode.RATE_LIMITED]: ({ retry_after }) =>
+    retry_after
+      ? `Demasiadas solicitudes. Vuelve a intentarlo en ${retry_after} s.`
+      : "Demasiadas solicitudes. Inténtalo de nuevo en un momento.",
   [ErrorCode.VALIDATION_ERROR]: () => "Revisa los datos del formulario",
   [ErrorCode.NOT_FOUND]: () => "No se encontró lo que buscas",
   [ErrorCode.CONFLICT]: () => "La operación entra en conflicto con otro dato",

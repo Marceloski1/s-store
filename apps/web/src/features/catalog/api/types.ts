@@ -1,3 +1,11 @@
+import type { ReferenceSort } from "@/lib/api/schema"
+
+export type ReferenceFilters = {
+  q?: string
+  sort?: ReferenceSort
+  descending?: boolean
+}
+
 export type NamedResource = {
   id: string
   name: string
@@ -17,7 +25,11 @@ export type ResourcePage = {
 }
 
 export interface NamedResourceGateway {
-  list(page: number, size: number): Promise<ResourcePage>
+  list(
+    page: number,
+    size: number,
+    filters: ReferenceFilters
+  ): Promise<ResourcePage>
   create(input: NamedResourceInput): Promise<NamedResource>
   update(id: string, input: NamedResourceInput): Promise<NamedResource>
   remove(id: string): Promise<void>

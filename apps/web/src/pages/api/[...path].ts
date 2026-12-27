@@ -16,15 +16,32 @@ function forwardableHeaders(source: Headers): Headers {
   return headers
 }
 
-export const ALL: APIRoute = async ({ request, params, url }) => {
+export const ALL: APIRoute = async ({
+  request,
+  params,
+  url,
+  clientAddress,
+}) => {
   const target = new URL(
     `${params.path ?? ""}${url.search}`,
     `${API_URL.replace(/\/$/, "")}/`
   )
+  if (target.origin !== new URL(API_URL).origin)
+    return new Response(null, { status: 400 })
+  const headers = forwardableHeaders(request.headers)
+  for (const name of [
+    "forwarded",
+    "x-real-ip",
+    "x-forwarded-host",
+    "x-forwarded-proto",
+    "x-forwarded-port",
+  ])
+    headers.delete(name)
+  headers.set("x-forwarded-for", clientAddress)
   const hasBody = !["GET", "HEAD"].includes(request.method)
   const response = await fetch(target, {
     method: request.method,
-    headers: forwardableHeaders(request.headers),
+    headers,
     body: hasBody ? await request.arrayBuffer() : undefined,
     redirect: "manual",
   })

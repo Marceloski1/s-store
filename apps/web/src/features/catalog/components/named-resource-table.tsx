@@ -63,6 +63,9 @@ export function NamedResourceTable({
             <TableRow key={item.id}>
               <TableCell className="wrap-anywhere whitespace-normal">
                 {item.name}
+                <span className="block text-xs text-muted-foreground">
+                  /{item.slug}
+                </span>
               </TableCell>
               <TableCell className="flex flex-wrap justify-end gap-1">
                 <Button

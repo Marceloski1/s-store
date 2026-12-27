@@ -9,6 +9,7 @@ import SneakersTable from "@/features/admin/components/sneakers-table.astro"
 import { AdminSection } from "@/features/admin/content/nav"
 import AdminLayout from "@/layouts/admin.astro"
 import { toErrorMessage } from "@/lib/api/errors"
+import { SneakerSort } from "@/lib/api/types"
 import { toEnum } from "@/lib/enums"
 
 const params = Astro.url.searchParams
@@ -16,6 +17,46 @@ const status = toEnum(SneakerStatus, params.get("estado"))
 const search = params.get("q")?.trim() ?? ""
 const brand = params.get("brand_id") ?? ""
 const category = params.get("category_id") ?? ""
+const orders = [
+  {
+    value: "recent",
+    label: "Más recientes",
+    sort: SneakerSort.CREATED_AT,
+    descending: true,
+  },
+  {
+    value: "name",
+    label: "Nombre A–Z",
+    sort: SneakerSort.NAME,
+    descending: false,
+  },
+  {
+    value: "name-desc",
+    label: "Nombre Z–A",
+    sort: SneakerSort.NAME,
+    descending: true,
+  },
+  {
+    value: "price",
+    label: "Menor precio",
+    sort: SneakerSort.PRICE,
+    descending: false,
+  },
+  {
+    value: "price-desc",
+    label: "Mayor precio",
+    sort: SneakerSort.PRICE,
+    descending: true,
+  },
+  {
+    value: "release",
+    label: "Lanzamiento",
+    sort: SneakerSort.RELEASE_DATE,
+    descending: true,
+  },
+]
+const order =
+  orders.find((item) => item.value === params.get("orden")) ?? orders[0]
 const size = Number(params.get("size"))
 const pageSize = [10, 20, 50].includes(size) ? size : 10
 const requested = Number(params.get("page"))
@@ -27,6 +68,7 @@ function href(nextPage = 1, nextStatus = status) {
   if (search) query.set("q", search)
   if (brand) query.set("brand_id", brand)
   if (category) query.set("category_id", category)
+  if (order.value !== "recent") query.set("orden", order.value)
   if (pageSize !== 10) query.set("size", String(pageSize))
   if (nextPage > 1) query.set("page", String(nextPage))
   return query.size ? `/admin?${query}` : "/admin"
@@ -37,6 +79,8 @@ let error = ""
 try {
   data = await listAdminSneakers(status, page, pageSize, {
     q: search || undefined,
+    sort: order.sort,
+    descending: order.descending,
     brand_id: brand ? [brand] : undefined,
     category_id: category ? [category] : undefined,
   })
@@ -107,13 +151,13 @@ const control =
         <form
           action="/admin"
           method="get"
-          class="grid grid-cols-2 gap-3 p-3 sm:p-5 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
+          class="grid grid-cols-2 gap-3 p-3 sm:p-5 md:grid-cols-4 xl:grid-cols-[minmax(0,1.5fr)_1fr_1fr_1fr_auto]"
         >
           {status && <input type="hidden" name="estado" value={status} />}
           {pageSize !== 10 && (
             <input type="hidden" name="size" value={pageSize} />
           )}
-          <label class="relative col-span-2 flex min-w-0 items-center md:col-span-1">
+          <label class="relative col-span-2 flex min-w-0 items-center md:col-span-4 xl:col-span-1">
             <Search
               className="absolute left-3 text-muted-foreground"
               size={17}
@@ -143,14 +187,21 @@ const control =
               </option>
             ))}
           </select>
-          <div class="col-span-2 flex items-center gap-3 md:col-span-1">
+          <select name="orden" aria-label="Ordenar modelos" class={control}>
+            {orders.map((item) => (
+              <option value={item.value} selected={item === order}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+          <div class="flex flex-wrap items-center gap-2">
             <button
               type="submit"
               class="h-11 grow rounded-lg bg-accent px-4 text-sm font-bold text-accent-foreground hover:bg-primary hover:text-primary-foreground"
             >
               Filtrar
             </button>
-            {(search || brand || category) && (
+            {(search || brand || category || order.value !== "recent") && (
               <a
                 href={
                   status

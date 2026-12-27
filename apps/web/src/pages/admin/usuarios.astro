@@ -10,8 +10,8 @@ const USERS_PAGE_SIZE = 10
 
 const currentUser = Astro.locals.user
 const result = await userService.list(1, USERS_PAGE_SIZE).then(
-  (page) => ({ users: page.items, error: null }),
-  (reason: unknown) => ({ users: [], error: toErrorMessage(reason) })
+  (page) => ({ users: page, error: null }),
+  (reason: unknown) => ({ users: null, error: toErrorMessage(reason) })
 )
 ---
 
@@ -26,10 +26,11 @@ const result = await userService.list(1, USERS_PAGE_SIZE).then(
         {result.error}
       </p>
     ) : (
-      currentUser && (
+      currentUser &&
+      result.users && (
         <UsersManager
           client:load
-          initialUsers={result.users}
+          initialPage={result.users}
           currentUserId={currentUser.id}
         />
       )
