@@ -1,10 +1,12 @@
 {
-  "name": "sauri-store",
+  "name": "s-store",
   "version": "0.0.1",
   "private": true,
   "scripts": {
     "build": "turbo build",
-    "dev": "turbo dev",
+    "dev": "aspire run",
+    "dev:web": "turbo dev --filter=web",
+    "aspire": "aspire",
     "lint": "turbo lint",
     "format": "turbo format",
     "typecheck": "turbo typecheck"
