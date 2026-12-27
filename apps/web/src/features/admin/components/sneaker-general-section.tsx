@@ -16,7 +16,6 @@ type SneakerGeneralSectionProps = {
   categories: AdminOption[]
   genders: AdminOption[]
   currencies: readonly string[]
-  onRegenerateSlug: () => void
 }
 
 export function SneakerGeneralSection({
@@ -24,7 +23,6 @@ export function SneakerGeneralSection({
   categories,
   genders,
   currencies,
-  onRegenerateSlug,
 }: SneakerGeneralSectionProps) {
   return (
     <section className={sectionClass}>
@@ -49,33 +47,21 @@ export function SneakerGeneralSection({
             )}
           />
           <SneakerField
-            name="slug"
-            id="slug"
-            label="Slug (generado por el backend)"
+            name="reference"
+            id="reference"
+            label="Referencia"
             labelClassName={labelClass}
             render={({ field, fieldState, control }) => (
-              <div className="flex gap-2">
-                <input
-                  {...control}
-                  {...field}
-                  type="text"
-                  readOnly
-                  placeholder="Se genera a partir del nombre"
-                  className={invalidClass(
-                    `${fieldClass} min-w-0 grow bg-muted text-muted-foreground`,
-                    fieldState.invalid
-                  )}
-                />
-                <button
-                  type="button"
-                  disabled
-                  hidden
-                  onClick={onRegenerateSlug}
-                  className="h-11 shrink-0 border border-input bg-card px-3 text-[11px] font-extrabold tracking-[0.04em] uppercase hover:bg-muted disabled:opacity-60"
-                >
-                  Regenerar
-                </button>
-              </div>
+              <input
+                {...control}
+                {...field}
+                type="text"
+                placeholder="ALS-XXX-000"
+                className={invalidClass(
+                  `${fieldClass} uppercase`,
+                  fieldState.invalid
+                )}
+              />
             )}
           />
         </div>
@@ -157,7 +143,7 @@ export function SneakerGeneralSection({
           />
         </div>
 
-        <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(92px,0.7fr)_minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="grid min-w-0 gap-4 sm:grid-cols-[1fr_0.65fr_1.2fr]">
           <SneakerField
             name="price"
             id="price"
@@ -201,24 +187,6 @@ export function SneakerGeneralSection({
                 {...field}
                 type="date"
                 className={`${fieldClass} bg-muted/30 accent-primary dark:[color-scheme:dark]`}
-              />
-            )}
-          />
-          <SneakerField
-            name="reference"
-            id="reference"
-            label="Referencia"
-            labelClassName={labelClass}
-            render={({ field, fieldState, control }) => (
-              <input
-                {...control}
-                {...field}
-                type="text"
-                placeholder="ALS-XXX-000"
-                className={invalidClass(
-                  `${fieldClass} uppercase`,
-                  fieldState.invalid
-                )}
               />
             )}
           />

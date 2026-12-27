@@ -1,4 +1,5 @@
 ---
+import { PRIMARY_WHATSAPP } from "@/features/storefront/content/store"
 import { alternatingTone } from "@workspace/ui/lib/tones"
 
 import type { SneakerSummary } from "@/features/storefront/api/types"
@@ -7,22 +8,22 @@ import SneakerCard from "@/features/storefront/components/sneaker-card.astro"
 interface Props {
   items: SneakerSummary[]
   loadFailed: boolean
-  retryHref: string
+  retryHref?: string
 }
 
 const { items, loadFailed, retryHref } = Astro.props
 
 const actionClass =
-  "mt-2 flex h-12 items-center bg-primary px-6 text-xs font-extrabold tracking-[0.08em] text-primary-foreground uppercase"
+  "mt-2 flex h-12 items-center rounded-lg bg-primary px-6 text-sm font-bold text-primary-foreground"
 ---
 
 {
   loadFailed ? (
     <div
       role="alert"
-      class="flex flex-col items-center gap-3 border border-dashed border-destructive/50 py-24 text-center"
+      class="flex flex-col items-center gap-3 rounded-xl border border-destructive/50 px-4 py-16 text-center"
     >
-      <span class="font-display text-2xl font-extrabold uppercase">
+      <span class="font-display text-2xl font-extrabold">
         No pudimos cargar el catálogo
       </span>
       <p class="max-w-[360px] text-sm text-muted-foreground">
@@ -34,20 +35,17 @@ const actionClass =
       </a>
     </div>
   ) : items.length === 0 ? (
-    <div class="flex flex-col items-center gap-3 border border-dashed border-border py-24 text-center">
-      <span class="font-display text-2xl font-extrabold uppercase">
-        Sin resultados
-      </span>
+    <div class="flex flex-col items-center gap-3 px-4 py-16 text-center">
+      <span class="font-display text-2xl font-extrabold">Sin resultados</span>
       <p class="max-w-[360px] text-sm text-muted-foreground">
-        No encontramos modelos con esos filtros. Prueba con menos criterios o
-        escríbenos y te ayudamos a buscar.
+        Prueba con otra búsqueda o quita algún filtro.
       </p>
-      <a href="/sneakers" class={actionClass}>
-        Ver todo el catálogo
+      <a href={PRIMARY_WHATSAPP.href} class={actionClass}>
+        Pedir ayuda por WhatsApp
       </a>
     </div>
   ) : (
-    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
       {items.map((sneaker, index) => (
         <SneakerCard sneaker={sneaker} tone={alternatingTone(index)} />
       ))}

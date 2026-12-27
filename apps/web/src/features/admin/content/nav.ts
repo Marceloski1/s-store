@@ -8,7 +8,7 @@ export enum AdminSection {
 }
 
 export const ADMIN_SECTION_LABELS: Record<AdminSection, string> = {
-  [AdminSection.SNEAKERS]: "Sneakers",
+  [AdminSection.SNEAKERS]: "Modelos",
   [AdminSection.BRANDS]: "Marcas y categorías",
   [AdminSection.USERS]: "Usuarios",
 }

@@ -10,7 +10,6 @@ interface Props {
   tone?: SurfaceTone
   class?: string
   glyphClass?: string
-  label?: string
   eager?: boolean
 }
 
@@ -20,7 +19,6 @@ const {
   tone = SurfaceTone.TINT,
   class: className = "",
   glyphClass,
-  label,
   eager = false,
 } = Astro.props
 ---
@@ -45,11 +43,6 @@ const {
       />
     </div>
   ) : (
-    <ImagePlaceholder
-      tone={tone}
-      class={className}
-      glyphClass={glyphClass}
-      label={label}
-    />
+    <ImagePlaceholder tone={tone} class={className} glyphClass={glyphClass} />
   )
 }

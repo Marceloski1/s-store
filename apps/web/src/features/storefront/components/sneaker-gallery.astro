@@ -1,53 +1,68 @@
 ---
-import { SurfaceTone } from "@workspace/ui/lib/tones"
-
+import { optimizedImageUrl } from "@/features/storefront/api/images"
 import {
   SNEAKER_BADGE_LABELS,
   SneakerBadge,
   type SneakerDetail,
 } from "@/features/storefront/api/types"
 import SneakerPhoto from "@/features/storefront/components/sneaker-photo.astro"
-
 interface Props {
   sneaker: SneakerDetail
 }
-
 const { sneaker } = Astro.props
 const mainImage = sneaker.images[0] ?? null
 ---
 
-<div class="flex flex-col gap-5">
-  <div class="relative">
+<div class="min-w-0">
+  <div class="relative" id="gallery-preview">
     <SneakerPhoto
       image={mainImage}
       width={1100}
       eager
-      tone={SurfaceTone.TINT}
-      class="h-[380px] sm:h-[520px] lg:h-[560px]"
+      class="aspect-[5/4] max-h-[560px] w-full rounded-xl"
       glyphClass="w-[72%]"
-      label={mainImage ? undefined : "[FOTO PRINCIPAL]"}
     />
     {
-      sneaker.badge === SneakerBadge.NEW && (
-        <span class="absolute top-4 left-4 bg-foreground px-3 py-1.5 text-[10px] font-extrabold tracking-[0.12em] text-background uppercase">
-          {SNEAKER_BADGE_LABELS[SneakerBadge.NEW]}
+      sneaker.badge && sneaker.badge !== SneakerBadge.SOLD_OUT && (
+        <span class="absolute top-4 left-4 rounded-md bg-foreground px-3 py-1.5 text-xs font-bold text-background">
+          {SNEAKER_BADGE_LABELS[sneaker.badge]}
         </span>
       )
     }
   </div>
-  <div class="grid grid-cols-4 gap-4">
-    {
-      sneaker.images.map((image, index) => (
-        <SneakerPhoto
-          image={image}
-          width={280}
-          tone={index === 0 ? SurfaceTone.TINT : SurfaceTone.SOFT}
-          class={`h-[90px] sm:h-[140px] ${
-            index === 0 ? "border-2 border-primary" : "border border-border"
-          }`}
-          glyphClass="w-[70%]"
-        />
-      ))
-    }
-  </div>
+  {
+    sneaker.images.length > 1 && (
+      <div class="mt-3 flex gap-3" role="group" aria-label="Fotos del modelo">
+        {sneaker.images.map((image, index) => (
+          <button
+            type="button"
+            data-preview={optimizedImageUrl(image.url, 1100)}
+            data-retina={optimizedImageUrl(image.url, 2200)}
+            aria-label={`Ver foto ${index + 1} de ${sneaker.images.length}`}
+            aria-pressed={index === 0}
+            class="w-1/5 max-w-24 overflow-hidden rounded-lg border-2 border-transparent hover:border-input aria-pressed:border-primary"
+          >
+            <SneakerPhoto image={image} width={180} class="aspect-square" />
+          </button>
+        ))}
+      </div>
+    )
+  }
 </div>
+<script>
+  const preview = document.querySelector<HTMLImageElement>(
+    "#gallery-preview img"
+  )
+  const photos = document.querySelectorAll<HTMLButtonElement>("[data-preview]")
+  photos.forEach((button) =>
+    button.addEventListener("click", () => {
+      if (!preview || !button.dataset.preview) return
+      preview.srcset = `${button.dataset.preview} 1x, ${button.dataset.retina} 2x`
+      preview.src = button.dataset.preview
+      preview.alt = button.querySelector("img")?.alt ?? ""
+      photos.forEach((photo) =>
+        photo.setAttribute("aria-pressed", String(photo === button))
+      )
+    })
+  )
+</script>

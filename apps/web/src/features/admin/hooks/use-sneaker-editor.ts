@@ -6,12 +6,10 @@ import { colorwayRequest, formToRequest } from "@/features/admin/api/sneakers"
 import {
   MAX_IMAGE_BYTES,
   MAX_IMAGES,
-  STATUS_TRANSITIONS,
-  slugify,
+  STATUS_ACTIONS,
   sneakerToForm,
   type ColorwayInput,
   type SneakerForm,
-  SneakerStatus,
 } from "@/features/admin/api/types"
 import { toErrorMessage } from "@/lib/api/errors"
 import { colorwayService } from "@/services/admin-services/colorway"
@@ -93,36 +91,13 @@ export function useSneakerEditor(initialSneaker: ApiSneaker | null) {
     }
   }
 
-  function regenerateSlug(form: FormApi<SneakerForm>) {
-    form.setValue("slug", slugify(form.getValues("name")), {
-      shouldValidate: true,
-      shouldDirty: true,
-    })
-  }
-
-  function canChangeStatus(target: SneakerStatus): boolean {
-    return (
-      sneaker !== null &&
-      (target === sneaker.status ||
-        STATUS_TRANSITIONS[sneaker.status].includes(target))
+  async function changeStatus() {
+    if (!sneaker) return
+    const action = STATUS_ACTIONS[sneaker.status]
+    await run(
+      (current) => sneakerService[action.method](current.id),
+      action.success
     )
-  }
-
-  async function changeStatus(target: SneakerStatus) {
-    if (!sneaker || target === sneaker.status || !canChangeStatus(target)) {
-      return
-    }
-    const transitions = {
-      [SneakerStatus.ACTIVE]: sneakerService.publish,
-      [SneakerStatus.ARCHIVED]: sneakerService.archive,
-      [SneakerStatus.DRAFT]: sneakerService.unarchive,
-    } satisfies Record<SneakerStatus, (id: string) => Promise<ApiSneaker>>
-    const messages: Record<SneakerStatus, string> = {
-      [SneakerStatus.ACTIVE]: "Modelo publicado",
-      [SneakerStatus.ARCHIVED]: "Modelo archivado",
-      [SneakerStatus.DRAFT]: "Modelo devuelto a borrador",
-    }
-    await run((current) => transitions[target](current.id), messages[target])
   }
 
   function addColorway(input: ColorwayInput) {
@@ -222,9 +197,7 @@ export function useSneakerEditor(initialSneaker: ApiSneaker | null) {
     isSaving,
     error,
     notice,
-    regenerateSlug,
     save,
-    canChangeStatus,
     changeStatus,
     addColorway,
     updateColorway,

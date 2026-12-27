@@ -1,131 +1,145 @@
 import { useState } from "react"
-
 import { ShareIcon } from "@workspace/ui/components/icons/share"
 import { WhatsappIcon } from "@workspace/ui/components/icons/whatsapp"
-
 import { ColorwayPicker } from "@/features/storefront/components/colorway-picker"
 import { SizePicker } from "@/features/storefront/components/size-picker"
 import { useSneakerSelection } from "@/features/storefront/hooks/use-sneaker-selection"
 import {
   formatMoney,
+  SneakerBadge,
   type SneakerDetail,
 } from "@/features/storefront/api/types"
-import { whatsappLink } from "@/features/storefront/content/store"
+import { STORE_NAME, whatsappLink } from "@/features/storefront/content/store"
 
-type SneakerPurchasePanelProps = {
-  sneaker: SneakerDetail
-}
-
-export function SneakerPurchasePanel({ sneaker }: SneakerPurchasePanelProps) {
+export function SneakerPurchasePanel({ sneaker }: { sneaker: SneakerDetail }) {
   const { colorway, size, selectColorway, selectSize } = useSneakerSelection(
     sneaker.colorways
   )
-  const [copied, setCopied] = useState(false)
-
-  const price = colorway?.price ?? sneaker.price
-  const reference = colorway?.sku ?? sneaker.reference
+  const [shareStatus, setShareStatus] = useState("")
+  const reference = sneaker.reference || colorway?.sku
+  const available = colorway?.sizes.some((variant) => variant.stock > 0)
   const stockLine = size
-    ? `Talla ${size.size} disponible — quedan ${size.stock} pares`
-    : "Elige una talla disponible para consultar"
-
+    ? `Talla ${size.size} · ${size.stock === 1 ? "Queda un par" : `Quedan ${size.stock} pares`}`
+    : available
+      ? "Elige tu talla para incluirla en la consulta."
+      : sneaker.badge === SneakerBadge.SOLD_OUT
+        ? "Modelo agotado. Puedes consultar cuándo volverá."
+        : "Este color está agotado. Prueba con otro."
   const message = [
-    `Hola ALESA, me interesa el modelo ${sneaker.name}`,
+    `Hola ${STORE_NAME}, ${available ? "me interesa" : "quisiera saber cuándo volverá a estar disponible"} el modelo ${sneaker.name}`,
     colorway ? ` en ${colorway.name}` : "",
-    size ? ` talla ${size.size}` : "",
-    ` (ref. ${reference}).`,
+    size ? `, talla EU ${size.size}` : "",
+    reference ? ` (ref. ${reference})` : "",
+    colorway?.sku && colorway.sku !== reference ? ` [SKU ${colorway.sku}]` : "",
+    ".",
   ].join("")
 
-  const share = async () => {
+  async function share() {
     try {
+      if (navigator.share) {
+        await navigator.share({
+          title: sneaker.name,
+          url: window.location.href,
+        })
+        return
+      }
       await navigator.clipboard.writeText(window.location.href)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setCopied(false)
+      setShareStatus("Enlace copiado")
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return
+      setShareStatus("Copia el enlace desde la barra de dirección.")
     }
+    window.setTimeout(() => setShareStatus(""), 3500)
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <span className="text-[11px] font-extrabold tracking-[0.18em] text-primary uppercase">
-        {sneaker.brand} · {sneaker.category}
-      </span>
-      <h1 className="font-display text-4xl font-extrabold tracking-tight text-foreground uppercase sm:text-5xl">
-        {sneaker.name}
-      </h1>
-      <span className="text-[13px] font-semibold text-muted-foreground">
-        Código de referencia: {reference} · {sneaker.gender}
-      </span>
-      <span className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-        {formatMoney(price)}
-      </span>
-
+    <div className="flex min-w-0 flex-col gap-5 wrap-anywhere">
+      <div className="space-y-2">
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+          {sneaker.name}
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          {[
+            sneaker.brand,
+            sneaker.category,
+            sneaker.gender,
+            reference && `Ref. ${reference}`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+        <p aria-live="polite" className="pt-2 text-2xl font-bold tabular-nums">
+          {formatMoney(colorway?.price ?? sneaker.price)}
+        </p>
+      </div>
       {colorway && (
-        <div className="flex flex-col gap-3 border-t border-border pt-5">
-          <span className="text-[11px] font-extrabold tracking-[0.14em] text-foreground uppercase">
-            Color:{" "}
-            <span className="text-muted-foreground">{colorway.name}</span>
-          </span>
-          <ColorwayPicker
-            colorways={sneaker.colorways}
-            selectedId={colorway.id}
-            onSelect={selectColorway}
-          />
-        </div>
-      )}
-
-      {colorway && (
-        <div className="flex flex-col gap-3 border-t border-border pt-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-extrabold tracking-[0.14em] text-foreground uppercase">
-              Talla (EU)
-            </span>
-            <a
-              href="#guia-de-tallas"
-              className="text-xs font-bold text-primary underline"
-            >
-              Guía de tallas
-            </a>
+        <>
+          <div className="space-y-3 border-t pt-4">
+            <p className="text-sm font-bold">
+              Color{" "}
+              <span className="ml-2 font-medium text-muted-foreground">
+                {colorway.name}
+              </span>
+            </p>
+            {sneaker.colorways.length > 1 && (
+              <ColorwayPicker
+                colorways={sneaker.colorways}
+                selectedId={colorway.id}
+                onSelect={selectColorway}
+              />
+            )}
           </div>
-          <SizePicker
-            sizes={colorway.sizes}
-            selected={size?.size ?? null}
-            onSelect={selectSize}
-          />
-          <span className="text-[13px] font-semibold text-primary">
-            {stockLine}
-          </span>
-        </div>
+          {colorway.sizes.length > 0 && (
+            <div className="space-y-3">
+              <p className="text-sm font-bold">Talla (EU)</p>
+              <SizePicker
+                sizes={colorway.sizes}
+                selected={size?.size ?? null}
+                onSelect={selectSize}
+              />
+            </div>
+          )}
+        </>
       )}
-
-      <div className="flex flex-col gap-2.5 pt-1">
+      <p
+        role="status"
+        className={`text-sm font-medium ${available ? "text-primary" : "text-warning"}`}
+      >
+        {stockLine}
+      </p>
+      <div className="flex flex-wrap gap-2">
         <a
           href={whatsappLink(message)}
-          className="flex h-14 items-center justify-center gap-3 bg-primary text-sm font-extrabold tracking-[0.08em] text-primary-foreground uppercase hover:bg-primary/90"
+          className="flex min-h-13 grow items-center justify-center gap-2 rounded-lg bg-primary px-3 text-sm font-bold text-primary-foreground hover:bg-primary/90"
         >
-          <WhatsappIcon size={19} />
-          Consultar este modelo
+          <WhatsappIcon size={20} />{" "}
+          {available ? "Consultar por WhatsApp" : "Consultar reposición"}
         </a>
         <button
           type="button"
+          aria-label="Compartir modelo"
+          title="Compartir modelo"
           onClick={share}
-          className="flex h-13 items-center justify-center gap-2.5 border-[1.5px] border-foreground bg-background text-[13px] font-extrabold tracking-[0.08em] text-foreground uppercase hover:bg-muted"
+          className="grid size-13 place-items-center rounded-lg border border-input hover:bg-muted"
         >
           <ShareIcon />
-          {copied ? "Enlace copiado" : "Compartir el modelo"}
         </button>
+        {shareStatus && (
+          <span role="status" className="w-full text-sm">
+            {shareStatus}
+          </span>
+        )}
       </div>
-
-      {sneaker.usage && (
-        <div className="flex flex-col gap-1.5 border-l-[3px] border-primary bg-muted p-4">
-          <span className="text-[11px] font-extrabold tracking-[0.14em] text-primary uppercase">
-            Recomendación de uso
-          </span>
-          <span className="text-sm leading-relaxed text-foreground">
-            {sneaker.usage}
-          </span>
-        </div>
-      )}
+      <details className="border-t py-3 text-sm">
+        <summary className="cursor-pointer font-semibold">
+          ¿Cómo elijo mi talla?
+        </summary>
+        <p className="mt-2 leading-relaxed text-muted-foreground">
+          Busca la talla EU en la etiqueta de un par que te quede bien. Si
+          tienes dudas, envíanos la medida de tu pie en centímetros por
+          WhatsApp.
+        </p>
+      </details>
     </div>
   )
 }

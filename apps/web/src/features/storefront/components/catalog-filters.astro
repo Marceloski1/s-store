@@ -1,257 +1,230 @@
 ---
-import { CatalogSort } from "@/features/storefront/api/types"
+import { ChevronDown, SlidersHorizontal } from "lucide-react"
 import type {
   CatalogFacets,
   CatalogQuery,
 } from "@/features/storefront/api/types"
-
 interface Props {
   facets: CatalogFacets
   selected: CatalogQuery
 }
-
 const { facets, selected } = Astro.props
+const groups = [
+  {
+    label: "Marca",
+    name: "brand",
+    options: facets.brands,
+    values: selected.brands,
+  },
+  {
+    label: "Tipo de calzado",
+    name: "category",
+    options: facets.categories,
+    values: selected.categories,
+  },
+  {
+    label: "Para quién",
+    name: "gender",
+    options: facets.genders,
+    values: selected.genders,
+  },
+]
+const field =
+  "h-11 min-w-0 w-full rounded-lg border border-input bg-background px-2 text-sm"
 ---
 
-<form
-  action="/sneakers"
-  method="get"
-  id="catalog-filter-form"
-  class="flex flex-col gap-6 border border-border bg-background p-5"
-  aria-label="Filtros del catálogo"
+<details
+  id="catalog-filters"
+  class="group/filters min-w-0 rounded-xl border bg-card px-4 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto"
 >
-  <span
-    class="font-display text-xl font-extrabold tracking-[0.04em] text-foreground uppercase"
+  <summary
+    class="flex min-h-12 cursor-pointer items-center gap-2 font-bold [&::-webkit-details-marker]:hidden"
   >
-    Filtrar
-  </span>
-  {selected.q && <input type="hidden" name="q" value={selected.q} />}
+    <SlidersHorizontal size={17} />Filtros
+    <ChevronDown size={18} className="ml-auto group-open/filters:rotate-180" />
+  </summary>
+  <label
+    class="flex cursor-pointer items-center gap-3 border-t py-4 text-sm font-medium"
+  >
+    <input
+      type="checkbox"
+      name="in_stock"
+      value="true"
+      checked={selected.inStock}
+      class="size-4 accent-primary"
+    />
+    Solo con stock
+  </label>
   {
-    selected.sort !== CatalogSort.CREATED_AT && (
-      <input type="hidden" name="sort" value={selected.sort} />
+    facets.sizes.length > 0 && (
+      <fieldset class="pb-4">
+        <legend class="pb-2 text-sm font-bold">Talla (EU)</legend>
+        <div class="grid grid-cols-4 gap-2">
+          {facets.sizes.map((size) => (
+            <label class="cursor-pointer">
+              <input
+                type="checkbox"
+                name="size"
+                value={size.value}
+                checked={selected.sizes.includes(size.value)}
+                class="peer sr-only"
+              />
+              <span class="grid h-11 place-items-center rounded-md border border-input text-sm font-semibold peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring hover:border-primary">
+                {size.label}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
     )
   }
-
-  <details open class="group">
-    <summary class="flex cursor-pointer list-none items-center justify-between pb-1 text-[11px] font-extrabold tracking-[0.14em] text-foreground uppercase [&::-webkit-details-marker]:hidden">
-      Marca
-      <span class="text-lg leading-none transition-transform duration-200 group-open:rotate-180" aria-hidden="true">⌄</span>
-    </summary>
-    <div class="flex flex-col gap-3 pt-3">
-      {
-        facets.brands.map((brand) => (
-          <label class="flex cursor-pointer items-center gap-2.5 text-sm font-semibold">
-            <input
-              type="checkbox"
-              name="brand"
-              value={brand.value}
-              checked={selected.brands.includes(brand.value)}
-              class="size-4 accent-primary"
-            />
-            <span class="grow">{brand.label}</span>
-            <span class="font-medium text-muted-foreground">{brand.count}</span>
-          </label>
-        ))
-      }
-    </div>
-  </details>
-
-  <fieldset class="flex flex-col gap-3 border-t border-border pt-5">
-    <legend
-      class="pb-1 text-[11px] font-extrabold tracking-[0.14em] text-foreground uppercase"
-    >
-      Tipo de calzado
-    </legend>
-    {
-      facets.categories.map((category) => (
-        <label class="flex cursor-pointer items-center gap-2.5 text-sm font-semibold">
-          <input
-            type="checkbox"
-            name="category"
-            value={category.value}
-            checked={selected.categories.includes(category.value)}
-            class="size-4 accent-primary"
-          />
-          <span class="grow">{category.label}</span>
-          <span class="font-medium text-muted-foreground">
-            {category.count}
-          </span>
+  {
+    groups.map(
+      (group) =>
+        group.options.length > 0 && (
+          <details open class="group border-t py-2">
+            <summary class="flex min-h-9 cursor-pointer items-center justify-between text-sm font-bold [&::-webkit-details-marker]:hidden">
+              {group.label}
+              <ChevronDown size={16} className="group-open:rotate-180" />
+            </summary>
+            {group.options.map((option) => (
+              <label class="flex min-h-9 cursor-pointer items-center gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  name={group.name}
+                  value={option.value}
+                  checked={group.values.some((value) => value === option.value)}
+                  class="size-4 accent-primary"
+                />
+                <span class="grow wrap-anywhere">{option.label}</span>
+                <span class="text-muted-foreground tabular-nums">
+                  {option.count}
+                </span>
+              </label>
+            ))}
+          </details>
+        )
+    )
+  }
+  {
+    facets.currencies.length > 0 && (
+      <div class="border-t py-4">
+        <label for="currency" class="flex items-center gap-4 text-sm font-bold">
+          Precio{" "}
+          <select
+            id="currency"
+            name="currency"
+            aria-label="Moneda del precio"
+            class={field}
+          >
+            {facets.currencies.map((currency) => (
+              <option
+                value={currency}
+                selected={currency === selected.currency}
+              >
+                {currency}
+              </option>
+            ))}
+          </select>
         </label>
-      ))
-    }
-  </fieldset>
-
-  <fieldset class="flex flex-col gap-3 border-t border-border pt-5">
-    <legend
-      class="pb-1 text-[11px] font-extrabold tracking-[0.14em] text-foreground uppercase"
-    >
-      Para quién
-    </legend>
-    {
-      facets.genders.map((gender) => (
-        <label class="flex cursor-pointer items-center gap-2.5 text-sm font-semibold">
+        <div class="mt-2 flex gap-2">
           <input
-            type="checkbox"
-            name="gender"
-            value={gender.value}
-            checked={selected.genders.some((value) => value === gender.value)}
-            class="size-4 accent-primary"
+            id="min-price"
+            aria-label="Precio mínimo"
+            type="number"
+            name="min_price"
+            value={selected.minPrice}
+            min="0"
+            step="0.01"
+            placeholder="Desde"
+            class={field}
           />
-          <span class="grow">{gender.label}</span>
-          <span class="font-medium text-muted-foreground">{gender.count}</span>
-        </label>
-      ))
-    }
-  </fieldset>
-
-  <fieldset class="flex flex-col gap-2.5 border-t border-border pt-5">
-    <legend
-      class="pb-1 text-[11px] font-extrabold tracking-[0.14em] text-foreground uppercase"
-    >
-      Talla (EU)
-    </legend>
-    <div class="grid grid-cols-4 gap-2">
-      {
-        facets.sizes.map((size) => (
-          <label class="cursor-pointer">
-            <input
-              type="checkbox"
-              name="size"
-              value={size.value}
-              checked={selected.sizes.includes(size.value)}
-              class="peer sr-only"
-            />
-            <span class="flex h-11 items-center justify-center border border-input text-[13px] font-bold peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-1 peer-focus-visible:ring-ring">
-              {size.label}
-            </span>
-          </label>
-        ))
-      }
-    </div>
-  </fieldset>
-
-  <fieldset class="flex flex-col gap-2.5 border-t border-border pt-5">
-    <legend
-      class="pb-1 text-[11px] font-extrabold tracking-[0.14em] text-foreground uppercase"
-    >
-      Precio
-    </legend>
-    <div class="flex items-center gap-2">
-      <label for="min-price" class="sr-only">Precio mínimo</label>
-      <input
-        id="min-price"
-        type="number"
-        name="min_price"
-        value={selected.minPrice ?? ""}
-        min="0"
-        step="0.01"
-        placeholder="Desde"
-        class="h-11 w-full min-w-0 border border-input bg-background px-2.5 text-sm font-semibold outline-none focus-visible:border-ring"
-      />
-      <span class="text-muted-foreground" aria-hidden="true">—</span>
-      <label for="max-price" class="sr-only">Precio máximo</label>
-      <input
-        id="max-price"
-        type="number"
-        name="max_price"
-        value={selected.maxPrice ?? ""}
-        min="0"
-        step="0.01"
-        placeholder="Hasta"
-        class="h-11 w-full min-w-0 border border-input bg-background px-2.5 text-sm font-semibold outline-none focus-visible:border-ring"
-      />
-    </div>
-    <label for="currency" class="text-xs font-semibold text-muted-foreground"
-      >Moneda</label
-    >
-    <select
-      id="currency"
-      name="currency"
-      class="h-11 w-full min-w-0 appearance-none border border-input bg-background px-2.5 text-sm font-semibold outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20"
-    >
-      {
-        facets.currencies.map((currency) => (
-          <option value={currency} selected={currency === selected.currency}>
-            {currency}
-          </option>
-        ))
-      }
-    </select>
-  </fieldset>
-
-  <fieldset class="flex flex-col gap-2.5 border-t border-border pt-5">
-    <legend
-      class="pb-1 text-[11px] font-extrabold tracking-[0.14em] text-foreground uppercase"
-    >
-      Color
-    </legend>
-    <div class="flex flex-wrap gap-2">
-      {
-        facets.colors.map((color) => (
-          <label class="cursor-pointer">
-            <input
-              type="checkbox"
-              name="color"
-              value={color.value}
-              checked={selected.colors.includes(color.value)}
-              class="peer sr-only"
-            />
-            <span
-              class="block size-11 border-2 border-background shadow-[0_0_0_1px_var(--border)] transition-all duration-200 hover:scale-105 hover:shadow-[0_0_0_1px_var(--primary)] peer-checked:border-primary peer-checked:ring-2 peer-checked:ring-primary peer-checked:ring-offset-2 peer-focus-visible:ring-2 peer-focus-visible:ring-ring"
-              style={`background-color: ${color.value}`}
-              title={color.label}
-            />
-            <span class="sr-only">{color.label}</span>
-          </label>
-        ))
-      }
-    </div>
-  </fieldset>
-
-  <fieldset class="flex flex-col gap-2.5 border-t border-border pt-5">
-    <legend
-      class="pb-1 text-[11px] font-extrabold tracking-[0.14em] text-foreground uppercase"
-    >
-      Código de referencia
-    </legend>
-    <p class="text-xs leading-relaxed text-muted-foreground">
-      Identificador único del modelo, por ejemplo: ALS-RP2-001.
-    </p>
-    <label for="reference" class="sr-only">Código de referencia</label>
-    <input
-      id="reference"
-      type="text"
-      name="reference"
-      value={selected.reference ?? ""}
-      placeholder="Ej.: ALS-RP2-001"
-      class="h-11 border border-input bg-background px-3 text-sm font-semibold outline-none focus-visible:border-ring"
-    />
-    <label
-      class="flex cursor-pointer items-center gap-2.5 pt-1.5 text-sm font-semibold"
-    >
-      <input
-        type="checkbox"
-        name="in_stock"
-        value="true"
-        checked={selected.inStock}
-        class="size-4 accent-primary"
-      />
-      <span>Solo modelos con stock</span>
-    </label>
-  </fieldset>
-
-  <div class="flex flex-col gap-2 border-t border-border pt-5">
+          <input
+            id="max-price"
+            aria-label="Precio máximo"
+            type="number"
+            name="max_price"
+            value={selected.maxPrice}
+            min="0"
+            step="0.01"
+            placeholder="Hasta"
+            class={field}
+          />
+        </div>
+      </div>
+    )
+  }
+  {
+    facets.colors.length > 0 && (
+      <fieldset class="pb-3">
+        <legend class="pb-3 text-sm font-bold">Color</legend>
+        <div class="flex flex-wrap gap-3">
+          {facets.colors.map((color) => (
+            <label class="cursor-pointer" title={color.label}>
+              <input
+                type="checkbox"
+                name="color"
+                value={color.value}
+                checked={selected.colors.includes(color.value)}
+                class="peer sr-only"
+              />
+              <span
+                class="block size-10 rounded-full border border-input ring-offset-2 ring-offset-card peer-checked:ring-2 peer-checked:ring-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4"
+                style={`background-color: ${color.value}`}
+              />
+              <span class="sr-only">{color.label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    )
+  }
+  <div class="sticky bottom-0 border-t bg-card py-3">
     <button
       type="submit"
-      class="h-12 bg-foreground text-xs font-extrabold tracking-[0.09em] text-background uppercase hover:bg-foreground/90"
+      class="h-11 w-full rounded-lg bg-primary text-sm font-bold text-primary-foreground hover:bg-primary/90"
+      >Aplicar filtros</button
     >
-      Aplicar filtros
-    </button>
-    <a
-      href="/sneakers"
-      class="flex h-10 items-center justify-center text-xs font-extrabold tracking-[0.06em] text-muted-foreground uppercase underline"
-    >
-      Limpiar todo
-    </a>
   </div>
-</form>
+</details>
+<script>
+  const filters =
+    document.querySelector<HTMLDetailsElement>("#catalog-filters")!
+  const desktop = matchMedia("(min-width: 64rem)")
+  function adaptFilters() {
+    filters.open = desktop.matches
+  }
+  adaptFilters()
+  desktop.addEventListener("change", adaptFilters)
+  const form = filters.closest("form")!
+  const min = form.querySelector<HTMLInputElement>("#min-price")
+  const max = form.querySelector<HTMLInputElement>("#max-price")
+  function validateRange() {
+    if (!min || !max) return
+    max.setCustomValidity(
+      min.valueAsNumber > max.valueAsNumber
+        ? "El precio máximo debe ser igual o mayor que el mínimo."
+        : ""
+    )
+  }
+  form.addEventListener("input", validateRange)
+  form.addEventListener(
+    "invalid",
+    () => {
+      filters.open = true
+    },
+    true
+  )
+  form.addEventListener("formdata", ({ formData }) => {
+    for (const name of ["q", "min_price", "max_price"]) {
+      if (!formData.get(name)) formData.delete(name)
+    }
+    if (!formData.has("min_price") && !formData.has("max_price"))
+      formData.delete("currency")
+    if (formData.get("sort") === "CREATED_AT") formData.delete("sort")
+  })
+  form
+    .querySelector("#catalog-sort")
+    ?.addEventListener("change", () => form.requestSubmit())
+  validateRange()
+</script>

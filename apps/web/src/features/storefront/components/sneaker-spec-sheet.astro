@@ -22,16 +22,18 @@ const entries = [
 
 <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
   {
-    entries.map(({ label, value, Icon }) => (
-      <div class="flex flex-col gap-2.5 border border-border bg-card p-5">
-        <Icon className="text-primary" />
-        <span class="text-[11px] font-extrabold tracking-[0.14em] text-muted-foreground uppercase">
-          {label}
-        </span>
-        <span class="text-base leading-snug font-bold text-foreground">
-          {value}
-        </span>
-      </div>
-    ))
+    entries
+      .filter((entry) => entry.value)
+      .map(({ label, value, Icon }) => (
+        <div class="flex flex-col gap-2 wrap-anywhere">
+          <Icon className="text-primary" />
+          <span class="text-[11px] font-extrabold tracking-[0.14em] text-muted-foreground uppercase">
+            {label}
+          </span>
+          <span class="text-base leading-snug font-bold text-foreground">
+            {value}
+          </span>
+        </div>
+      ))
   }
 </div>

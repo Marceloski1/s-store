@@ -59,7 +59,6 @@
 }
 
 :root {
-    /* TODO(typography): elegir las tipografías definitivas de ALESA; cambiar estos dos valores reestiliza toda la app */
     --font-family-display: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
     --font-family-body: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
@@ -153,4 +152,17 @@
   h1, h2, h3, h4 {
     @apply font-display;
     }
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  :root.dark { color-scheme: dark; }
+  ::selection { background-color: var(--primary); color: var(--primary-foreground); }
+  button:enabled, select:enabled, summary { cursor: pointer; }
+  a, button, input, select, textarea, summary { text-underline-offset: 0.2em; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  input, textarea { caret-color: var(--primary); }
+  table { font-variant-numeric: tabular-nums; }
+  [data-slot="form-field"] { min-width: 0; }
+  [data-slot="form-field"] :focus-visible { scroll-margin-top: 6rem; }
 }

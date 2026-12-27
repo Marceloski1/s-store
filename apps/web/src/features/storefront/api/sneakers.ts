@@ -1,8 +1,7 @@
 import { SneakerSort } from "@/lib/api/types"
 import { GENDER_LABELS } from "@/features/catalog/api/labels"
 import {
-  REFERENCE_PAGE_SIZE,
-  toCatalogReferences,
+  loadCatalogReferences,
   type CatalogReferences,
 } from "@/features/catalog/api/references"
 import type {
@@ -14,10 +13,12 @@ import type {
   SneakerImage,
   SneakerSummary,
 } from "@/features/storefront/api/types"
-import { CatalogSort, SneakerBadge } from "@/features/storefront/api/types"
+import {
+  CatalogSort,
+  SneakerBadge,
+  totalStock,
+} from "@/features/storefront/api/types"
 import type { ApiGender, ApiSneaker } from "@/lib/api/types"
-import { brandService } from "@/services/catalogs-services/brand"
-import { categoryService } from "@/services/catalogs-services/category"
 import { facetService } from "@/services/catalogs-services/facet"
 import { sneakerService } from "@/services/catalogs-services/sneaker"
 
@@ -51,14 +52,6 @@ type ListParams = {
 export function normalizeSize(size: string): string {
   const value = Number(size)
   return Number.isNaN(value) ? size : String(value)
-}
-
-async function loadCatalogReferences(): Promise<CatalogReferences> {
-  const [brands, categories] = await Promise.all([
-    brandService.list(1, REFERENCE_PAGE_SIZE),
-    categoryService.list(1, REFERENCE_PAGE_SIZE),
-  ])
-  return toCatalogReferences(brands.items, categories.items)
 }
 
 function isGender(value: string): value is ApiGender {
@@ -97,21 +90,16 @@ function toImages(sneaker: ApiSneaker): SneakerImage[] {
 function sizeRange(colorways: Colorway[]): string {
   const sizes = colorways
     .flatMap((colorway) =>
-      colorway.sizes.map((variant) => Number(variant.size))
+      colorway.sizes
+        .filter((variant) => variant.stock > 0)
+        .map((variant) => Number(variant.size))
     )
     .filter((size) => !Number.isNaN(size))
   if (sizes.length === 0) {
     return "Tallas por confirmar"
   }
+  if (Math.min(...sizes) === Math.max(...sizes)) return `Talla ${sizes[0]}`
   return `Tallas ${Math.min(...sizes)}–${Math.max(...sizes)}`
-}
-
-function availableStock(colorways: Colorway[]): number {
-  return colorways.reduce(
-    (total, colorway) =>
-      total + colorway.sizes.reduce((sum, variant) => sum + variant.stock, 0),
-    0
-  )
 }
 
 function isNewRelease(releaseDate: string | null | undefined): boolean {
@@ -127,7 +115,7 @@ function badgeFor(
   sneaker: ApiSneaker,
   colorways: Colorway[]
 ): SneakerBadge | null {
-  const stock = availableStock(colorways)
+  const stock = totalStock(colorways)
   if (stock === 0) {
     return SneakerBadge.SOLD_OUT
   }
@@ -138,15 +126,6 @@ function badgeFor(
     return SneakerBadge.LAST_SIZES
   }
   return null
-}
-
-function categorySlugLookup(
-  references: CatalogReferences
-): (id: string) => string | null {
-  const slugs = new Map(
-    references.categories.map((category) => [category.id, category.slug])
-  )
-  return (id) => slugs.get(id) ?? null
 }
 
 function toDetail(
@@ -161,9 +140,8 @@ function toDetail(
     name: sneaker.name,
     brand: references.brandName(sneaker.brand_id),
     category: references.categoryName(sneaker.category_id),
-    categorySlug: categorySlugLookup(references)(sneaker.category_id),
     gender: GENDER_LABELS[sneaker.gender],
-    reference: sneaker.reference ?? colorways[0]?.sku ?? "",
+    reference: sneaker.reference ?? "",
     price: sneaker.base_price,
     colorCodes: colorways.map((colorway) => colorway.colorCode),
     sizeRange: sizeRange(colorways),
@@ -211,7 +189,7 @@ async function fetchPage({ query = {}, size = CATALOG_PAGE_SIZE }: ListParams) {
     max_price: hasPriceFilter ? (query.maxPrice ?? undefined) : undefined,
     currency: hasPriceFilter ? currency : undefined,
     in_stock: query.inStock,
-    q: query.reference ?? query.q ?? undefined,
+    q: query.q ?? undefined,
     sort,
     descending,
   })
@@ -241,31 +219,24 @@ export async function listFeatured(limit = 4): Promise<SneakerSummary[]> {
   return page.items.map((item) => toSummary(toDetail(item, references)))
 }
 
-export async function listRelated(
-  detail: SneakerDetail,
-  limit = 4
-): Promise<SneakerSummary[]> {
-  const [page, references] = await Promise.all([
-    fetchPage({
-      query: { categories: detail.categorySlug ? [detail.categorySlug] : [] },
-      size: limit + 1,
-    }),
-    loadCatalogReferences(),
-  ])
-  return page.items
-    .filter((item) => item.slug !== detail.slug)
-    .slice(0, limit)
-    .map((item) => toSummary(toDetail(item, references)))
-}
-
-export async function getSneakerBySlug(
-  slug: string
-): Promise<SneakerDetail | null> {
-  const [sneaker, references] = await Promise.all([
+export async function getSneakerWithRelated(slug: string, limit = 4) {
+  const [model, references] = await Promise.all([
     sneakerService.getBySlug(slug),
     loadCatalogReferences(),
   ])
-  return sneaker ? toDetail(sneaker, references) : null
+  if (!model) return null
+  const category = references.categories.find(
+    (item) => item.id === model.category_id
+  )
+  const page = await fetchPage({
+    query: { categories: category ? [category.slug] : [] },
+    size: limit + 1,
+  }).catch(() => null)
+  const related = (page?.items ?? [])
+    .filter((item) => item.slug !== slug)
+    .slice(0, limit)
+    .map((item) => toSummary(toDetail(item, references)))
+  return { sneaker: toDetail(model, references), related }
 }
 
 export async function getFacets(): Promise<CatalogFacets> {

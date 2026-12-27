@@ -61,8 +61,10 @@ export function NamedResourceTable({
             </TableRow>
           ) : (
             <TableRow key={item.id}>
-              <TableCell>{item.name}</TableCell>
-              <TableCell className="flex justify-end gap-1">
+              <TableCell className="wrap-anywhere whitespace-normal">
+                {item.name}
+              </TableCell>
+              <TableCell className="flex flex-wrap justify-end gap-1">
                 <Button
                   size="sm"
                   variant="outline"
@@ -75,7 +77,11 @@ export function NamedResourceTable({
                   variant="destructive"
                   disabled={isSaving}
                   onClick={() => {
-                    if (window.confirm(`¿Eliminar «${item.name}»? Esta acción no se puede deshacer.`)) {
+                    if (
+                      window.confirm(
+                        `¿Eliminar «${item.name}»? Esta acción no se puede deshacer.`
+                      )
+                    ) {
                       onDelete(item.id)
                     }
                   }}

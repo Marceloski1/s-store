@@ -14,7 +14,7 @@ export function PaginationControls({
   onPageChange,
 }: PaginationControlsProps) {
   return (
-    <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
       <span>
         {total} registros · página {pages === 0 ? 0 : page} de {pages}
       </span>

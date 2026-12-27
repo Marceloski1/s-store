@@ -1,3 +1,4 @@
+import { useFormContext } from "react-hook-form"
 import type { SneakerForm } from "@/features/admin/api/types"
 import {
   fieldClass,
@@ -16,16 +17,20 @@ const SPEC_FIELDS = [
 ] as const satisfies readonly { key: keyof SneakerForm; label: string }[]
 
 export function SneakerContentSection() {
+  const {
+    formState: { errors },
+  } = useFormContext<SneakerForm>()
+  const invalid =
+    SPEC_FIELDS.some(({ key }) => errors[key]) ||
+    !!(errors.usage || errors.testimonialAuthor || errors.testimonialQuote)
   return (
-    <section className={sectionClass}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-4">
-        <h2 className="text-[17px] font-extrabold">
-          Ficha técnica y textos de venta
-        </h2>
-        <span className="text-xs text-muted-foreground">
-          Se muestran en la página pública del modelo
+    <details className={sectionClass} open={invalid || undefined}>
+      <summary className="cursor-pointer px-6 py-4 font-bold">
+        Ficha técnica y textos de venta{" "}
+        <span className="text-sm font-normal text-muted-foreground">
+          (opcional)
         </span>
-      </div>
+      </summary>
       <div className="flex flex-col gap-5 px-6 py-5">
         <div className="grid gap-4 sm:grid-cols-2">
           {SPEC_FIELDS.map((spec) => (
@@ -39,9 +44,7 @@ export function SneakerContentSection() {
                 <input
                   {...control}
                   {...field}
-                  type={spec.key === "weight" ? "number" : "text"}
-                  min={spec.key === "weight" ? "0" : undefined}
-                  step={spec.key === "weight" ? "0.01" : undefined}
+                  type="text"
                   className={invalidClass(fieldClass, fieldState.invalid)}
                 />
               )}
@@ -97,6 +100,6 @@ export function SneakerContentSection() {
           />
         </div>
       </div>
-    </section>
+    </details>
   )
 }

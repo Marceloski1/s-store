@@ -1,37 +1,55 @@
 ---
+import { ChevronLeft, ChevronRight } from "lucide-react"
+import { catalogHref } from "@/features/storefront/api/catalog-query"
+import type { CatalogQuery } from "@/features/storefront/api/types"
 interface Props {
-  label: string
-  current: number
-  pages: { number: number; href: string }[]
+  query: CatalogQuery
+  pages: number
 }
-
-const { label, current, pages } = Astro.props
+const { query, pages } = Astro.props
+const start = Math.max(1, Math.min(query.page - 1, pages - 2))
+const numbers = Array.from({ length: Math.min(3, pages) }, (_, i) => start + i)
+const link = (page: number) => catalogHref(query, { page })
+const style =
+  "grid size-11 place-items-center rounded-lg text-sm font-bold hover:bg-muted aria-[current]:bg-primary aria-[current]:text-primary-foreground"
 ---
 
-<div class="mx-auto max-w-[1440px] px-4 pb-16 sm:px-8 lg:px-16">
-  <div
-    class="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6"
-  >
-    <span class="text-[13px] font-semibold text-muted-foreground">
-      {label}
-    </span>
-    <nav aria-label="Paginación" class="flex items-center gap-2">
-      {
-        pages.map((page) => (
-          <a
-            href={page.href}
-            aria-current={page.number === current ? "page" : undefined}
-            class:list={[
-              "flex h-11 min-w-11 items-center justify-center border text-sm font-bold",
-              page.number === current
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-background text-foreground hover:border-primary",
-            ]}
-          >
-            {page.number}
-          </a>
-        ))
-      }
-    </nav>
-  </div>
-</div>
+<nav
+  aria-label="Paginación"
+  class="mt-8 flex flex-wrap items-center justify-center gap-1 border-t pt-5"
+>
+  {
+    query.page > 1 && (
+      <a
+        class={style}
+        href={link(Math.min(pages, query.page - 1))}
+        aria-label="Página anterior"
+      >
+        <ChevronLeft size={18} />
+      </a>
+    )
+  }
+  {
+    numbers.map((page) => (
+      <a
+        class={style}
+        href={link(page)}
+        aria-current={page === query.page ? "page" : undefined}
+      >
+        {page}
+      </a>
+    ))
+  }
+  {
+    query.page < pages && (
+      <a
+        class={style}
+        href={link(query.page + 1)}
+        aria-label="Página siguiente"
+      >
+        <ChevronRight size={18} />
+      </a>
+    )
+  }
+  <span class="ml-2 text-sm text-muted-foreground">de {pages}</span>
+</nav>

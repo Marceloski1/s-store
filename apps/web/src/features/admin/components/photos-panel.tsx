@@ -21,7 +21,7 @@ type PhotosPanelProps = {
 }
 
 const smallButtonClass =
-  "flex size-7 items-center justify-center border border-input bg-background hover:bg-muted disabled:opacity-40"
+  "flex size-9 items-center justify-center border border-input bg-background hover:bg-muted disabled:opacity-40"
 
 export function PhotosPanel({
   images,
@@ -45,7 +45,7 @@ export function PhotosPanel({
       </div>
       <div className="flex flex-col gap-3.5 px-5 py-4">
         {images.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(112px,1fr))] gap-3">
             {images.map((image, index) => (
               <div
                 key={image.id}
@@ -76,7 +76,7 @@ export function PhotosPanel({
                   glyphClassName="w-[62%]"
                 />
                 {image.is_primary ? (
-                  <span className="absolute top-2 left-2 bg-primary px-2 py-1 text-[9px] font-extrabold tracking-[0.08em] text-primary-foreground uppercase">
+                  <span className="flex min-h-10 items-center justify-center bg-accent text-xs font-semibold text-accent-foreground">
                     Principal
                   </span>
                 ) : (
@@ -84,7 +84,7 @@ export function PhotosPanel({
                     type="button"
                     disabled={disabled}
                     onClick={() => onMakePrimary(image.id)}
-                    className="absolute bottom-2 left-2 border border-input bg-background px-2 py-1 text-[9px] font-extrabold tracking-[0.06em] uppercase hover:bg-muted disabled:opacity-60"
+                    className="min-h-10 w-full text-xs font-semibold text-primary underline hover:bg-muted disabled:opacity-60"
                   >
                     Hacer principal
                   </button>
@@ -94,15 +94,17 @@ export function PhotosPanel({
                   aria-label={`Quitar la foto ${index + 1}`}
                   disabled={disabled}
                   onClick={() => {
-                    if (window.confirm("¿Quitar esta foto?")) {
+                    if (
+                      window.confirm("¿Eliminar esta foto de forma permanente?")
+                    ) {
                       onRemove(image.id)
                     }
                   }}
-                  className="absolute top-1.5 right-1.5 flex size-7 items-center justify-center border border-input bg-background text-destructive hover:bg-muted disabled:opacity-60"
+                  className="absolute top-1.5 right-1.5 flex size-9 items-center justify-center border border-input bg-background text-destructive hover:bg-muted disabled:opacity-60"
                 >
                   <CloseIcon />
                 </button>
-                <div className="absolute right-1.5 bottom-1.5 flex gap-1">
+                <div className="mt-1 flex justify-center gap-2">
                   <button
                     type="button"
                     aria-label={`Mover la foto ${index + 1} antes`}
@@ -155,13 +157,12 @@ export function PhotosPanel({
             Subir fotos
           </span>
           <span className="text-[11px] text-muted-foreground">
-            JPG o PNG · hasta {MAX_IMAGES} por modelo
+            JPG o PNG · hasta 5 MB por foto
           </span>
         </button>
 
         <span className="text-[11px] leading-relaxed text-muted-foreground">
-          Arrastra las miniaturas o usa las flechas para cambiar el orden. Al
-          borrar una foto se elimina también del almacenamiento.
+          Arrastra las fotos o usa las flechas para cambiar el orden.
         </span>
       </div>
     </section>

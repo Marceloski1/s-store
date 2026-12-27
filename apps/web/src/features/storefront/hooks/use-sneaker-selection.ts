@@ -10,7 +10,13 @@ type SneakerSelection = {
 }
 
 export function useSneakerSelection(colorways: Colorway[]): SneakerSelection {
-  const [colorwayId, setColorwayId] = useState(colorways[0]?.id ?? null)
+  const [colorwayId, setColorwayId] = useState(
+    () =>
+      colorways.find((item) => item.sizes.some((variant) => variant.stock > 0))
+        ?.id ??
+      colorways[0]?.id ??
+      null
+  )
   const [size, setSize] = useState<string | null>(null)
 
   const colorway = colorways.find((item) => item.id === colorwayId) ?? null
@@ -22,7 +28,12 @@ export function useSneakerSelection(colorways: Colorway[]): SneakerSelection {
     size: selectedSize,
     selectColorway: (nextId) => {
       setColorwayId(nextId)
-      setSize(null)
+      if (
+        !colorways
+          .find((item) => item.id === nextId)
+          ?.sizes.some((variant) => variant.size === size && variant.stock > 0)
+      )
+        setSize(null)
     },
     selectSize: (nextSize) => {
       const available = colorway?.sizes.some(

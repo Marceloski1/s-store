@@ -12,15 +12,12 @@ const { filters } = Astro.props
 
 {
   filters.length > 0 && (
-    <div class="mx-auto flex max-w-[1440px] flex-wrap items-center gap-2.5 px-4 pt-5 sm:px-8 lg:px-16">
-      <span class="text-[11px] font-extrabold tracking-[0.14em] text-muted-foreground uppercase">
-        Filtros activos
-      </span>
+    <div class="flex flex-wrap items-center gap-2 pt-4">
       {filters.map((filter) => (
         <a
           href={filter.href}
           aria-label={`Quitar filtro ${filter.label}`}
-          class="flex h-9 items-center gap-2 border border-accent bg-accent px-3 text-[13px] font-bold text-primary hover:border-primary"
+          class="flex min-h-9 items-center gap-2 rounded-md border border-accent bg-accent px-3 text-[13px] font-bold wrap-anywhere text-primary hover:border-primary"
         >
           {filter.label}
           <CloseIcon strokeWidth={2.6} />

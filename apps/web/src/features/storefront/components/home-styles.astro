@@ -1,41 +1,29 @@
 ---
-import SectionHeading from "@/features/storefront/components/section-heading.astro"
+import { ArrowUpRight } from "lucide-react"
 import { STORE_STYLES } from "@/features/storefront/content/store"
 ---
 
-<section
-  class="mx-auto flex max-w-[1440px] flex-col gap-7 px-4 py-16 sm:px-8 lg:px-16"
->
-  <SectionHeading
-    eyebrow="Compra por estilo"
-    title="Tres formas de caminar"
-    linkLabel="Ver todo"
-    linkHref="/sneakers"
-  />
-  <div class="grid gap-7 md:grid-cols-3">
+<section class="mx-auto max-w-[1440px] px-4 py-10 sm:px-8 lg:px-16 lg:py-14">
+  <h2 class="mb-5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+    Compra por estilo
+  </h2>
+  <div class="grid gap-4 sm:grid-cols-3 lg:gap-6">
     {
-      STORE_STYLES.map((style, index) => (
+      STORE_STYLES.map((style) => (
         <a
           href={`/sneakers?category=${style.slug}`}
-          class="group relative flex h-[264px] items-end overflow-hidden border border-border p-6 transition-colors hover:border-primary"
+          class="group relative flex aspect-[2.7] items-end justify-between overflow-hidden rounded-xl bg-sidebar p-5 text-white sm:aspect-[1.35] lg:p-6"
         >
-          <span class="absolute inset-0 bg-muted">
-            <img
-              src={style.image}
-              alt={`Ejemplo de calzado ${style.name.toLowerCase()}`}
-              loading="lazy"
-              class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-            />
-            <span class="absolute inset-0 bg-gradient-to-t from-foreground/85 via-foreground/15 to-transparent" />
+          <img
+            src={`/${style.slug}.jpg`}
+            alt=""
+            class="absolute inset-0 h-full w-full object-cover group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-500"
+          />
+          <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
+          <span class="relative text-2xl font-bold tracking-tight lg:text-3xl">
+            {style.name}
           </span>
-          <div class="relative flex flex-col gap-1.5">
-            <span class="font-display text-3xl leading-none font-extrabold text-foreground uppercase">
-              {style.name}
-            </span>
-            <span class="text-[13px] font-semibold text-primary">
-              {style.detail}
-            </span>
-          </div>
+          <ArrowUpRight className="relative mb-1" />
         </a>
       ))
     }

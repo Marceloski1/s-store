@@ -65,7 +65,6 @@ export type SneakerSummary = {
 }
 
 export type SneakerDetail = SneakerSummary & {
-  categorySlug: string | null
   description: string
   usage: string
   specs: SpecSheet
@@ -125,7 +124,6 @@ export type CatalogQuery = {
   currency: Currency | null
   inStock: boolean
   q: string | null
-  reference: string | null
   sort: CatalogSort
   page: number
 }

@@ -1,0 +1,15 @@
+<script is:inline>
+  try {
+    document.documentElement.classList.toggle(
+      "dark",
+      localStorage.getItem("s-store-theme") === "dark"
+    )
+  } catch {}
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest("[data-theme-toggle]")) return
+    const dark = document.documentElement.classList.toggle("dark")
+    try {
+      localStorage.setItem("s-store-theme", dark ? "dark" : "light")
+    } catch {}
+  })
+</script>

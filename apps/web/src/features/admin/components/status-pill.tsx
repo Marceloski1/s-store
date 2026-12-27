@@ -12,7 +12,7 @@ export function StatusPill({ status }: { status: SneakerStatus }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center px-2.5 py-1.5 text-[11px] font-extrabold tracking-[0.04em]",
+        "inline-flex items-center rounded-md px-2.5 py-1.5 text-xs font-bold",
         TONES[status]
       )}
     >

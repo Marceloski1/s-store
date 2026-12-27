@@ -29,8 +29,7 @@ export function parseCatalogQuery(params: URLSearchParams): CatalogQuery {
     maxPrice: optional(params, "max_price"),
     currency: toEnum(Currency, params.get("currency")),
     inStock: params.get("in_stock") === "true",
-    q: optional(params, "q"),
-    reference: optional(params, "reference"),
+    q: optional(params, "q") ?? optional(params, "reference"),
     sort: isSort(sort) ? sort : CatalogSort.CREATED_AT,
     page: Number.isInteger(page) && page > 0 ? page : 1,
   }
@@ -59,7 +58,6 @@ export function catalogHref(
     ["max_price", next.maxPrice],
     ["currency", next.currency],
     ["q", next.q],
-    ["reference", next.reference],
   ]
   for (const [key, value] of singles) {
     if (value) {
@@ -142,11 +140,11 @@ export function activeFilterChips(
           },
         ]
       : []),
-    ...(query.reference
+    ...(query.q
       ? [
           {
-            label: `Ref. ${query.reference}`,
-            href: catalogHref(query, { reference: null, page: 1 }),
+            label: `«${query.q}»`,
+            href: catalogHref(query, { q: null, page: 1 }),
           },
         ]
       : []),
@@ -158,28 +156,5 @@ export function activeFilterChips(
           },
         ]
       : []),
-  ]
-}
-
-export function preservedSearchFields(query: CatalogQuery): [string, string][] {
-  return [
-    ...query.brands.map((value): [string, string] => ["brand", value]),
-    ...query.categories.map((value): [string, string] => ["category", value]),
-    ...query.genders.map((value): [string, string] => ["gender", value]),
-    ...query.sizes.map((value): [string, string] => ["size", value]),
-    ...query.colors.map((value): [string, string] => ["color", value]),
-    ...(query.minPrice
-      ? [["min_price", query.minPrice] as [string, string]]
-      : []),
-    ...(query.maxPrice
-      ? [["max_price", query.maxPrice] as [string, string]]
-      : []),
-    ...(query.currency
-      ? [["currency", query.currency] as [string, string]]
-      : []),
-    ...(query.reference
-      ? [["reference", query.reference] as [string, string]]
-      : []),
-    ...(query.inStock ? [["in_stock", "true"] as [string, string]] : []),
   ]
 }

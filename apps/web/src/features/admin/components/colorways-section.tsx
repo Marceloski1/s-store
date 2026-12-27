@@ -69,7 +69,7 @@ export function ColorwaysSection({
   return (
     <section className={sectionClass}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-4">
-        <div className="flex items-baseline gap-2.5">
+        <div className="flex flex-wrap items-baseline gap-2.5">
           <h2 className="text-[17px] font-extrabold">Colores y tallas</h2>
           <span className="text-[13px] text-muted-foreground">
             {colorways.length} colores · {totalStock} pares en total
@@ -279,7 +279,7 @@ function ColorwayForm({
       onSubmit={onSubmit}
       className="border border-primary bg-accent/40"
     >
-      <div className="grid items-start gap-3.5 p-4 sm:grid-cols-[56px_1.3fr_1fr_1fr_auto]">
+      <div className="grid items-start gap-3.5 p-4 sm:grid-cols-[56px_1fr_1fr_1fr] [&>div:last-child]:sm:col-span-full">
         <ColorwayFields idPrefix="new-cw" basePrice={basePrice} />
         <div className="flex gap-1.5 sm:pt-[22px]">
           <button
@@ -335,15 +335,20 @@ function ColorwayCard({
   const saved = colorwayToInput(colorway)
   const [newSize, setNewSize] = useState<string | null>(null)
 
+  const duplicateSize =
+    newSize &&
+    colorway.sizes.some((variant) => Number(variant.size) === Number(newSize))
+  const validSize =
+    Number(newSize) > 0 &&
+    Number(newSize) <= 99.5 &&
+    Number.isInteger(Number(newSize) * 2)
   async function commit(input: ColorwayInput) {
     if (!isSameColorway(input, saved)) await onUpdate(input)
   }
 
   function submitNewSize() {
-    if (newSize === null) return
-    const size = newSize.trim().replace(",", ".")
-    if (size === "" || Number.isNaN(Number(size))) return
-    onSetStock(size, 0)
+    if (disabled || duplicateSize || !validSize) return
+    onSetStock(String(Number(newSize)), 0)
     setNewSize(null)
   }
 
@@ -398,7 +403,7 @@ function ColorwayCard({
           Stock por talla (EU)
         </span>
         {colorway.sizes.length > 0 && (
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-9">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(58px,1fr))] gap-2">
             {colorway.sizes.map((variant) => {
               const inputId = `size-${colorway.id}-${variant.size}`
               return (
@@ -429,6 +434,10 @@ function ColorwayCard({
                     defaultValue={variant.stock}
                     disabled={disabled}
                     onBlur={(event) => {
+                      if (!event.target.value || !event.target.validity.valid) {
+                        event.target.value = String(variant.stock)
+                        return
+                      }
                       const stock = Number(event.target.value)
                       if (stock !== variant.stock) {
                         onSetStock(variant.size, stock)
@@ -436,8 +445,8 @@ function ColorwayCard({
                     }}
                     className={
                       variant.stock === 0
-                        ? "h-11 border border-input bg-muted text-center text-sm font-semibold text-muted-foreground outline-none focus-visible:border-ring"
-                        : "h-11 border border-input bg-background text-center text-sm font-semibold text-foreground outline-none focus-visible:border-ring"
+                        ? "h-11 min-w-0 border border-input bg-muted text-center text-sm font-semibold text-muted-foreground outline-none focus-visible:border-ring"
+                        : "h-11 min-w-0 border border-input bg-background text-center text-sm font-semibold text-foreground outline-none focus-visible:border-ring"
                     }
                   />
                 </div>
@@ -463,12 +472,14 @@ function ColorwayCard({
             <input
               id={`new-size-${colorway.id}`}
               type="number"
-              min="1"
+              min="0.5"
               max="99.5"
               step="0.5"
               autoFocus
               placeholder="Talla EU"
               value={newSize}
+              aria-invalid={!!newSize && (!validSize || !!duplicateSize)}
+              aria-describedby={`size-help-${colorway.id}`}
               onChange={(event) => setNewSize(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter") {
@@ -480,7 +491,7 @@ function ColorwayCard({
             />
             <button
               type="button"
-              disabled={disabled}
+              disabled={disabled || !!duplicateSize || !validSize}
               onClick={submitNewSize}
               className="h-11 bg-primary px-4 text-[11px] font-extrabold tracking-[0.06em] text-primary-foreground uppercase hover:bg-primary/90 disabled:opacity-60"
             >
@@ -493,6 +504,15 @@ function ColorwayCard({
             >
               Cancelar
             </button>
+            <p
+              role="status"
+              id={`size-help-${colorway.id}`}
+              className="w-full text-sm text-muted-foreground"
+            >
+              {duplicateSize
+                ? "Esa talla ya existe. Edita su stock arriba."
+                : "Usa tallas enteras o medias, hasta 99,5."}
+            </p>
           </div>
         )}
       </div>

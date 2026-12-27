@@ -1,4 +1,5 @@
 ---
+import AdminPageHeading from "@/features/admin/components/admin-page-heading.astro"
 import { AdminSection } from "@/features/admin/content/nav"
 import { UsersManager } from "@/features/users/components/users-manager"
 import AdminLayout from "@/layouts/admin.astro"
@@ -14,22 +15,8 @@ const result = await userService.list(1, USERS_PAGE_SIZE).then(
 )
 ---
 
-<AdminLayout
-  title="Usuarios"
-  active={AdminSection.USERS}
-  breadcrumb={[{ label: "Administración" }, { label: "Usuarios" }]}
->
-  <div class="flex flex-col gap-1.5">
-    <h1
-      class="font-display text-3xl leading-none font-extrabold tracking-tight text-foreground uppercase sm:text-4xl"
-    >
-      Usuarios
-    </h1>
-    <span class="text-sm text-muted-foreground">
-      Da de alta administradores para que gestionen el catálogo y retírales el
-      acceso cuando ya no lo necesiten.
-    </span>
-  </div>
+<AdminLayout title="Usuarios" active={AdminSection.USERS}>
+  <AdminPageHeading title="Usuarios" />
   {
     result.error ? (
       <p

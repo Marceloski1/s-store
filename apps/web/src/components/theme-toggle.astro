@@ -1,0 +1,14 @@
+---
+import { Moon, Sun } from "lucide-react"
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  class="grid size-11 shrink-0 place-items-center rounded-full hover:bg-current/10"
+>
+  <Moon size={19} className="dark:hidden" aria-hidden="true" />
+  <Sun size={19} className="hidden dark:block" aria-hidden="true" />
+  <span class="sr-only dark:hidden">Activar modo oscuro</span>
+  <span class="sr-only hidden dark:inline">Activar modo claro</span>
+</button>

@@ -57,31 +57,30 @@ export function toAdminOptions(
   return items.map((item) => ({ value: item.id, label: item.name }))
 }
 
-export enum PublishCheckState {
-  OK = "OK",
-  PENDING = "PENDING",
-}
-
-export type StatusTab = {
-  value: SneakerStatus | null
-  label: string
-  count: number
-}
-
-export type PublishCheck = {
-  label: string
-  state: PublishCheckState
-}
-
 export type { ColorwayInput, SneakerForm } from "@/features/admin/api/schemas"
 
 export { SNEAKER_STATUS_LABELS as STATUS_LABELS } from "@/lib/i18n/labels"
 
-export const STATUS_TRANSITIONS: Record<SneakerStatus, SneakerStatus[]> = {
-  [SneakerStatus.DRAFT]: [SneakerStatus.ACTIVE],
-  [SneakerStatus.ACTIVE]: [SneakerStatus.ARCHIVED],
-  [SneakerStatus.ARCHIVED]: [SneakerStatus.DRAFT],
-}
+export const STATUS_ACTIONS = {
+  [SneakerStatus.DRAFT]: {
+    label: "Publicar",
+    message: "El modelo será visible en la tienda.",
+    method: "publish",
+    success: "Modelo publicado",
+  },
+  [SneakerStatus.ACTIVE]: {
+    label: "Archivar",
+    message: "El modelo dejará de aparecer en la tienda.",
+    method: "archive",
+    success: "Modelo archivado",
+  },
+  [SneakerStatus.ARCHIVED]: {
+    label: "Volver a borrador",
+    message: "Podrás editarlo antes de publicarlo de nuevo.",
+    method: "unarchive",
+    success: "Modelo devuelto a borrador",
+  },
+} as const
 
 export const MAX_IMAGES = 4
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024
@@ -121,26 +120,13 @@ export function primaryImageUrl(sneaker: ApiSneaker): string | null {
   return sneaker.images.find((image) => image.is_primary)?.url ?? null
 }
 
-export function publishChecks(sneaker: ApiSneaker): PublishCheck[] {
-  const stock = sneakerStock(sneaker)
-  return [
-    {
-      label: "Tiene foto principal",
-      state: primaryImageUrl(sneaker)
-        ? PublishCheckState.OK
-        : PublishCheckState.PENDING,
-    },
-    {
-      label: "Al menos un color con tallas",
-      state: sneaker.colorways.some((colorway) => colorway.sizes.length > 0)
-        ? PublishCheckState.OK
-        : PublishCheckState.PENDING,
-    },
-    {
-      label: stock > 0 ? `${stock} pares en stock` : "Sin pares en stock",
-      state: stock > 0 ? PublishCheckState.OK : PublishCheckState.PENDING,
-    },
-  ]
+export function publicationWarning(sneaker: ApiSneaker): string | null {
+  if (sneaker.status !== SneakerStatus.DRAFT) return null
+  const missing = []
+  if (!primaryImageUrl(sneaker)) missing.push("una foto principal")
+  if (!sneaker.colorways.some((colorway) => colorway.sizes.length))
+    missing.push("un color con tallas")
+  return missing.length ? `Añade ${missing.join(" y ")} para publicar.` : null
 }
 
 export function emptySneakerForm(
@@ -197,15 +183,4 @@ export function colorwayToInput(colorway: ApiColorway): ColorwayInput {
     sku: colorway.sku,
     priceOverride: colorway.price_override?.amount ?? "",
   }
-}
-
-export function slugify(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 120)
-    .replace(/-+$/g, "")
 }

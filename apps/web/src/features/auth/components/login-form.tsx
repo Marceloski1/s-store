@@ -39,7 +39,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
             {...field}
             type="email"
             autoComplete="username"
-            placeholder="tucorreo@alesa.cu"
+            placeholder="nombre@ejemplo.com"
             className={inputClass}
           />
         )}

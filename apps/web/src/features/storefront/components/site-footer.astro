@@ -2,7 +2,6 @@
 import { ChatBubbleIcon } from "@workspace/ui/components/icons/chat-bubble"
 
 import {
-  SOCIAL_LINKS,
   STORE_ADDRESSES,
   STORE_HOURS,
   STORE_NAME,
@@ -15,10 +14,10 @@ const year = new Date().getFullYear()
 
 <footer id="contacto" class="bg-sidebar text-sidebar-foreground">
   <div class="mx-auto max-w-[1440px] px-4 pt-14 sm:px-8 lg:px-16">
-    <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+    <div class="grid gap-10 md:grid-cols-3">
       <div class="flex flex-col gap-3">
         <span
-          class="font-display text-3xl font-extrabold tracking-[0.22em] text-sidebar-accent-foreground"
+          class="font-display text-3xl font-black tracking-tight text-sidebar-accent-foreground"
         >
           {STORE_NAME}
         </span>
@@ -63,25 +62,6 @@ const year = new Date().getFullYear()
           ))
         }
         <span class="text-sm">Horario: {STORE_HOURS}</span>
-      </div>
-
-      <div class="flex flex-col gap-3">
-        <span
-          class="text-[11px] font-extrabold tracking-[0.16em] text-sidebar-accent-foreground uppercase"
-        >
-          Síguenos
-        </span>
-        {
-          SOCIAL_LINKS.map((social) =>
-            social.href ? (
-              <a href={social.href} class="text-sm hover:underline">
-                {social.label}
-              </a>
-            ) : (
-              <span class="text-sm opacity-60">{social.label}</span>
-            )
-          )
-        }
       </div>
     </div>
 

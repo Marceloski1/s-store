@@ -1,8 +1,8 @@
 ---
 import "@workspace/ui/globals.css"
+import Theme from "@/components/theme.astro"
 
 import { safeNextPath } from "@/features/auth/api/permissions"
-import LoginBrandPanel from "@/features/auth/components/login-brand-panel.astro"
 import LoginPanel from "@/features/auth/components/login-panel.astro"
 import { STORE_NAME } from "@/features/storefront/content/store"
 
@@ -16,20 +16,11 @@ const nextPath = safeNextPath(Astro.url.searchParams.get("next"))
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="robots" content="noindex" />
     <title>Acceso al panel · {STORE_NAME}</title>
+    <Theme />
   </head>
   <body class="min-h-screen bg-background text-foreground antialiased">
-    <div class="grid min-h-screen lg:grid-cols-[620px_minmax(0,1fr)]">
-      <LoginBrandPanel />
+    <div class="grid min-h-screen items-center">
       <LoginPanel nextPath={nextPath} />
     </div>
-    <script is:inline>
-      if (localStorage.getItem("alesa-theme") === "dark") document.documentElement.classList.add("dark")
-      document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
-        button.addEventListener("click", () => {
-          const dark = document.documentElement.classList.toggle("dark")
-          localStorage.setItem("alesa-theme", dark ? "dark" : "light")
-        })
-      })
-    </script>
   </body>
 </html>

@@ -30,7 +30,7 @@ type UsersTableProps = {
 const headerClass =
   "px-3 py-3 text-left text-[11px] font-extrabold tracking-[0.1em] text-muted-foreground uppercase"
 const actionClass =
-  "h-9 border border-input bg-card px-3 text-[11px] font-extrabold tracking-[0.06em] uppercase hover:bg-muted disabled:opacity-60"
+  "min-h-10 rounded-lg border border-input bg-card px-2 text-xs font-semibold hover:bg-muted disabled:opacity-60"
 
 export function UsersTable({
   users,
@@ -44,12 +44,9 @@ export function UsersTable({
 
   return (
     <section className={sectionClass}>
-      <div className="border-b border-border px-6 py-4">
-        <h2 className="text-[17px] font-extrabold">Usuarios del panel</h2>
-      </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] border-collapse">
-          <thead>
+        <table className="w-full border-collapse max-lg:block">
+          <thead className="max-lg:hidden">
             <tr className="bg-muted">
               <th className={`${headerClass} pl-6`}>Nombre</th>
               <th className={headerClass}>Rol</th>
@@ -58,16 +55,16 @@ export function UsersTable({
               <th className={`${headerClass} pr-6 text-right`}>Acciones</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="max-lg:block">
             {users.map((user) => {
               const manageable =
                 user.role === Role.ADMIN && user.id !== currentUserId
               return (
                 <tr
                   key={user.id}
-                  className="border-t border-border/60 align-top"
+                  className="border-b align-top last:border-b-0 max-lg:grid max-lg:grid-cols-[1fr_auto] max-lg:items-center max-lg:gap-3 max-lg:p-4 max-lg:[&>td]:p-0"
                 >
-                  <td className="py-3 pr-3 pl-6">
+                  <td className="col-span-2 py-3 pr-3 pl-6 wrap-anywhere">
                     <div className="flex flex-col gap-0.5">
                       <span className="text-sm font-bold">{user.name}</span>
                       <span className="text-[12px] text-muted-foreground">
@@ -89,18 +86,23 @@ export function UsersTable({
                       {user.is_active ? "Activo" : "Inactivo"}
                     </span>
                   </td>
-                  <td className="px-3 py-3 text-[13px] whitespace-nowrap text-muted-foreground">
+                  <td className="col-span-2 px-3 py-3 text-[13px] whitespace-nowrap text-muted-foreground">
+                    <span className="lg:hidden">Alta el </span>
                     {formatAdminDate(user.created_at)}
                   </td>
-                  <td className="py-3 pr-6 pl-3">
+                  <td className="col-span-2 py-3 pr-6 pl-3">
                     {manageable ? (
-                      <div className="flex flex-col items-end gap-2">
-                        <div className="flex flex-wrap justify-end gap-2">
+                      <div className="flex flex-col gap-2 lg:items-end">
+                        <div className="flex flex-wrap gap-2 lg:justify-end">
                           <button
                             type="button"
                             disabled={disabled}
                             onClick={() => {
-                              if (window.confirm(`¿${user.is_active ? "Desactivar" : "Activar"} a ${user.name}?`)) {
+                              if (
+                                window.confirm(
+                                  `¿${user.is_active ? "Desactivar" : "Activar"} a ${user.name}?`
+                                )
+                              ) {
                                 onToggleActive(user)
                               }
                             }}
@@ -148,7 +150,7 @@ export function UsersTable({
                                 setResettingId(null)
                               }
                             }}
-                            className="flex items-start gap-2"
+                            className="flex flex-wrap items-start gap-2"
                           >
                             <FormField<ResetPasswordValues, "password">
                               name="password"
@@ -160,7 +162,7 @@ export function UsersTable({
                                   autoComplete="new-password"
                                   aria-label={`Nueva contraseña para ${user.name}`}
                                   placeholder="Nueva contraseña"
-                                  className={`${fieldClass} h-9 w-56 aria-invalid:border-destructive`}
+                                  className={`${fieldClass} h-10 max-w-56 aria-invalid:border-destructive`}
                                 />
                               )}
                             />
@@ -175,7 +177,7 @@ export function UsersTable({
                         )}
                       </div>
                     ) : (
-                      <span className="block text-right text-[12px] text-muted-foreground">
+                      <span className="block text-[12px] text-muted-foreground lg:text-right">
                         {user.id === currentUserId ? "Tu cuenta" : "Protegido"}
                       </span>
                     )}

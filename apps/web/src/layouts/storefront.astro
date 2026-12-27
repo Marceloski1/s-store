@@ -1,18 +1,17 @@
 ---
 import "@workspace/ui/globals.css"
+import Theme from "@/components/theme.astro"
 
 import SiteFooter from "@/features/storefront/components/site-footer.astro"
 import SiteHeader from "@/features/storefront/components/site-header.astro"
-import type { StorefrontSection } from "@/features/storefront/content/nav"
 import { STORE_NAME, STORE_TAGLINE } from "@/features/storefront/content/store"
 
 interface Props {
   title: string
   description?: string
-  active?: StorefrontSection
 }
 
-const { title, description = STORE_TAGLINE, active } = Astro.props
+const { title, description = STORE_TAGLINE } = Astro.props
 
 const fullTitle = `${title} · ${STORE_NAME}`
 ---
@@ -28,22 +27,13 @@ const fullTitle = `${title} · ${STORE_NAME}`
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <Theme />
   </head>
   <body class="min-h-screen bg-background text-foreground antialiased">
-    <SiteHeader active={active} />
+    <SiteHeader />
     <main>
       <slot />
     </main>
     <SiteFooter />
-    <script is:inline>
-      const savedTheme = localStorage.getItem("alesa-theme")
-      if (savedTheme === "dark") document.documentElement.classList.add("dark")
-      document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
-        button.addEventListener("click", () => {
-          const dark = document.documentElement.classList.toggle("dark")
-          localStorage.setItem("alesa-theme", dark ? "dark" : "light")
-        })
-      })
-    </script>
   </body>
 </html>

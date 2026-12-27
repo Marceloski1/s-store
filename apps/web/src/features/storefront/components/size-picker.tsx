@@ -22,7 +22,7 @@ export function SizePicker({ sizes, selected, onSelect }: SizePickerProps) {
             aria-pressed={active}
             onClick={() => onSelect(variant.size)}
             className={cn(
-              "h-13 text-sm font-bold outline-none focus-visible:ring-1 focus-visible:ring-ring",
+              "h-11 rounded-md text-sm font-bold outline-none focus-visible:ring-1 focus-visible:ring-ring",
               soldOut &&
                 "border border-dashed border-border bg-muted text-muted-foreground line-through",
               !soldOut &&

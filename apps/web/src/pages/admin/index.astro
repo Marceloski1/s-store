@@ -1,147 +1,197 @@
 ---
-import {
-  getAdminStats,
-  loadAdminReferences,
-  listAdminSneakers,
-} from "@/features/admin/api/sneakers"
-import {
-  SneakerStatus,
-  type AdminSneakerPage,
-  type AdminStats,
-  type StatusTab,
-} from "@/features/admin/api/types"
-import type { CatalogReferences } from "@/features/catalog/api/references"
+import { Plus, Search } from "lucide-react"
+import { listAdminSneakers } from "@/features/admin/api/sneakers"
+import { SneakerStatus } from "@/features/admin/api/types"
 import AdminAlert from "@/features/admin/components/admin-alert.astro"
 import AdminPageHeading from "@/features/admin/components/admin-page-heading.astro"
 import AdminPagination from "@/features/admin/components/admin-pagination.astro"
-import SneakerListActions from "@/features/admin/components/sneaker-list-actions.astro"
-import SneakerStats from "@/features/admin/components/sneaker-stats.astro"
 import SneakersTable from "@/features/admin/components/sneakers-table.astro"
 import { AdminSection } from "@/features/admin/content/nav"
 import AdminLayout from "@/layouts/admin.astro"
 import { toErrorMessage } from "@/lib/api/errors"
 import { toEnum } from "@/lib/enums"
 
-const statusFilter = toEnum(SneakerStatus, Astro.url.searchParams.get("estado"))
-const search = Astro.url.searchParams.get("q")?.trim() ?? ""
-const brandFilter = Astro.url.searchParams.get("brand_id") ?? ""
-const categoryFilter = Astro.url.searchParams.get("category_id") ?? ""
-const requestedSize = Number(Astro.url.searchParams.get("size") ?? "10")
-const pageSize = [10, 20, 50].includes(requestedSize) ? requestedSize : 10
-const requestedPage = Number(Astro.url.searchParams.get("page") ?? "1")
-const currentPage =
-  Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
+const params = Astro.url.searchParams
+const status = toEnum(SneakerStatus, params.get("estado"))
+const search = params.get("q")?.trim() ?? ""
+const brand = params.get("brand_id") ?? ""
+const category = params.get("category_id") ?? ""
+const size = Number(params.get("size"))
+const pageSize = [10, 20, 50].includes(size) ? size : 10
+const requested = Number(params.get("page"))
+const page = Number.isInteger(requested) && requested > 0 ? requested : 1
 
-let listing: AdminSneakerPage = { rows: [], total: 0, page: 1, pages: 1 }
-let stats: AdminStats = {
-  total: 0,
-  published: 0,
-  drafts: 0,
-  archived: 0,
-  outOfStock: 0,
-}
-let loadError: string | null = null
-let references: CatalogReferences = {
-  brands: [],
-  categories: [],
-  brandName: () => "",
-  categoryName: () => "",
+function href(nextPage = 1, nextStatus = status) {
+  const query = new URLSearchParams()
+  if (nextStatus) query.set("estado", nextStatus)
+  if (search) query.set("q", search)
+  if (brand) query.set("brand_id", brand)
+  if (category) query.set("category_id", category)
+  if (pageSize !== 10) query.set("size", String(pageSize))
+  if (nextPage > 1) query.set("page", String(nextPage))
+  return query.size ? `/admin?${query}` : "/admin"
 }
 
+let data
+let error = ""
 try {
-  const [nextListing, nextStats, nextReferences] = await Promise.all([
-    listAdminSneakers(statusFilter, currentPage, {
-      q: search || undefined,
-      brandId: brandFilter || undefined,
-      categoryId: categoryFilter || undefined,
-    }, pageSize),
-    getAdminStats(),
-    loadAdminReferences(),
-  ])
-  listing = nextListing
-  stats = nextStats
-  references = nextReferences
-} catch (error) {
-  loadError = toErrorMessage(error)
+  data = await listAdminSneakers(status, page, pageSize, {
+    q: search || undefined,
+    brand_id: brand ? [brand] : undefined,
+    category_id: category ? [category] : undefined,
+  })
+} catch (reason) {
+  error = toErrorMessage(reason)
 }
-
-const tabs: StatusTab[] = [
-  { value: null, label: "Todos", count: stats.total },
-  { value: SneakerStatus.ACTIVE, label: "Publicados", count: stats.published },
-  { value: SneakerStatus.DRAFT, label: "Borradores", count: stats.drafts },
-  { value: SneakerStatus.ARCHIVED, label: "Archivados", count: stats.archived },
-]
-
-function pageHref(page: number): string {
-  const params = new URLSearchParams()
-  if (statusFilter) params.set("estado", statusFilter)
-  if (search) params.set("q", search)
-  if (brandFilter) params.set("brand_id", brandFilter)
-  if (categoryFilter) params.set("category_id", categoryFilter)
-  if (pageSize !== 10) params.set("size", String(pageSize))
-  if (page > 1) params.set("page", String(page))
-  const query = params.toString()
-  return query ? `/admin?${query}` : "/admin"
-}
-
-// TODO(admin): la exportación y la selección múltiple todavía no tienen acción
+if (data && page > data.catalog.pages)
+  return Astro.redirect(href(data.catalog.pages))
+const tabs = data
+  ? [
+      { value: null, label: "Todos", count: data.stats.total },
+      {
+        value: SneakerStatus.ACTIVE,
+        label: "Publicados",
+        count: data.stats.published,
+      },
+      {
+        value: SneakerStatus.DRAFT,
+        label: "Borradores",
+        count: data.stats.drafts,
+      },
+      {
+        value: SneakerStatus.ARCHIVED,
+        label: "Archivados",
+        count: data.stats.archived,
+      },
+    ]
+  : []
+const control =
+  "h-11 min-w-0 rounded-lg border border-input bg-background px-2 text-sm placeholder:text-muted-foreground"
 ---
 
-<AdminLayout
-  title="Sneakers"
-  active={AdminSection.SNEAKERS}
-  breadcrumb={[{ label: "Catálogo" }, { label: "Sneakers" }]}
->
-  <AdminPageHeading
-    title="Sneakers"
-    subtitle={`${stats.total} modelos en el catálogo · ${stats.published} visibles en la tienda`}
-  >
-    <SneakerListActions slot="actions" />
+<AdminLayout title="Modelos" active={AdminSection.SNEAKERS}>
+  <AdminPageHeading title="Modelos">
+    <a
+      slot="actions"
+      href="/admin/sneakers/nuevo"
+      class="flex h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground hover:bg-primary/90"
+    >
+      <Plus size={18} /> Nuevo modelo
+    </a>
   </AdminPageHeading>
-
   {
-    loadError && (
-      <AdminAlert message={`No se pudo cargar el catálogo: ${loadError}`} />
+    data ? (
+      <section class="overflow-hidden rounded-xl border bg-card">
+        <div class="flex flex-wrap items-center justify-between gap-x-4 border-b px-3 sm:px-5">
+          <nav
+            aria-label="Estado del modelo"
+            class="grid w-full grid-cols-2 sm:flex sm:w-auto sm:gap-3"
+          >
+            {tabs.map((tab) => (
+              <a
+                href={href(1, tab.value)}
+                aria-current={tab.value === status ? "page" : undefined}
+                class="flex min-h-12 items-center justify-center gap-2 border-b-2 border-transparent px-2 text-sm font-semibold text-muted-foreground hover:text-primary aria-[current]:border-primary aria-[current]:text-primary"
+              >
+                {tab.label}{" "}
+                <span class="rounded-md bg-muted px-1.5 py-0.5 text-xs tabular-nums">
+                  {tab.count}
+                </span>
+              </a>
+            ))}
+          </nav>
+          {data.stats.outOfStock > 0 && (
+            <span class="py-2 text-xs font-semibold text-warning">
+              {data.stats.outOfStock} sin stock en total
+            </span>
+          )}
+        </div>
+        <form
+          action="/admin"
+          method="get"
+          class="grid grid-cols-2 gap-3 p-3 sm:p-5 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
+        >
+          {status && <input type="hidden" name="estado" value={status} />}
+          {pageSize !== 10 && (
+            <input type="hidden" name="size" value={pageSize} />
+          )}
+          <label class="relative col-span-2 flex min-w-0 items-center md:col-span-1">
+            <Search
+              className="absolute left-3 text-muted-foreground"
+              size={17}
+            />
+            <input
+              type="search"
+              name="q"
+              value={search}
+              aria-label="Buscar modelo o referencia"
+              placeholder="Modelo o referencia"
+              class={`${control} w-full pl-10`}
+            />
+          </label>
+          <select name="brand_id" aria-label="Marca" class={control}>
+            <option value="">Marca</option>
+            {data.references.brands.map((item) => (
+              <option value={item.id} selected={item.id === brand}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+          <select name="category_id" aria-label="Categoría" class={control}>
+            <option value="">Categoría</option>
+            {data.references.categories.map((item) => (
+              <option value={item.id} selected={item.id === category}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+          <div class="col-span-2 flex items-center gap-3 md:col-span-1">
+            <button
+              type="submit"
+              class="h-11 grow rounded-lg bg-accent px-4 text-sm font-bold text-accent-foreground hover:bg-primary hover:text-primary-foreground"
+            >
+              Filtrar
+            </button>
+            {(search || brand || category) && (
+              <a
+                href={
+                  status
+                    ? `/admin?estado=${status}&size=${pageSize}`
+                    : `/admin?size=${pageSize}`
+                }
+                class="text-sm font-semibold text-primary hover:underline"
+              >
+                Limpiar
+              </a>
+            )}
+          </div>
+        </form>
+        <SneakersTable rows={data.catalog.rows} />
+        {(data.catalog.total > 10 || pageSize !== 10) && (
+          <AdminPagination
+            page={page}
+            pages={data.catalog.pages}
+            total={data.catalog.total}
+            shown={data.catalog.rows.length}
+            previousHref={page > 1 ? href(page - 1) : null}
+            nextHref={page < data.catalog.pages ? href(page + 1) : null}
+            pageSize={pageSize}
+          />
+        )}
+      </section>
+    ) : (
+      <div class="space-y-4">
+        <AdminAlert message={`No se pudo cargar el catálogo. ${error}`} />
+        <a
+          href={href(page)}
+          class="mr-4 text-sm font-bold text-primary underline"
+        >
+          Reintentar
+        </a>
+        <a href="/admin" class="text-sm font-bold text-primary underline">
+          Ver todos los modelos
+        </a>
+      </div>
     )
   }
-
-  <SneakerStats stats={stats} />
-
-  <div class="flex flex-col border border-border bg-card">
-    <form action="/admin" method="get" class="grid gap-3 border-b border-border p-4 md:grid-cols-[180px_180px_minmax(0,1fr)_180px_180px_auto]">
-      <label class="sr-only" for="admin-status-filter">Filtrar por estado</label>
-      <select id="admin-status-filter" name="estado" class="h-11 border border-input bg-background px-3 text-sm font-semibold outline-none focus-visible:border-ring">
-        <option value="">Todos los estados</option>
-        {tabs.slice(1).map((tab) => <option value={tab.value ?? ""} selected={tab.value === statusFilter}>{tab.label}</option>)}
-      </select>
-      <label class="sr-only" for="admin-catalog-search">Buscar modelo, slug o SKU</label>
-      <input id="admin-catalog-search" name="q" value={search} placeholder="Modelo, slug o SKU" class="h-11 min-w-0 border border-input bg-background px-3 text-sm font-semibold outline-none focus-visible:border-ring" />
-      <label class="sr-only" for="admin-brand-filter">Filtrar por marca</label>
-      <select id="admin-brand-filter" name="brand_id" class="h-11 border border-input bg-background px-3 text-sm font-semibold outline-none focus-visible:border-ring">
-        <option value="">Todas las marcas</option>
-        {references.brands.map((brand) => <option value={brand.id} selected={brand.id === brandFilter}>{brand.name}</option>)}
-      </select>
-      <label class="sr-only" for="admin-category-filter">Filtrar por categoría</label>
-      <select id="admin-category-filter" name="category_id" class="h-11 border border-input bg-background px-3 text-sm font-semibold outline-none focus-visible:border-ring">
-        <option value="">Todas las categorías</option>
-        {references.categories.map((category) => <option value={category.id} selected={category.id === categoryFilter}>{category.name}</option>)}
-      </select>
-      <button type="submit" class="h-11 bg-primary px-5 text-xs font-extrabold tracking-[0.06em] text-primary-foreground uppercase">Filtrar</button>
-    </form>
-    <SneakersTable
-      rows={listing.rows}
-      showEmpty={listing.rows.length === 0 && !loadError}
-    />
-    <AdminPagination
-      page={listing.page}
-      pages={listing.pages}
-      total={listing.total}
-      shown={listing.rows.length}
-      previousHref={listing.page > 1 ? pageHref(listing.page - 1) : null}
-      nextHref={listing.page < listing.pages
-        ? pageHref(listing.page + 1)
-        : null}
-      pageSize={pageSize}
-    />
-  </div>
 </AdminLayout>

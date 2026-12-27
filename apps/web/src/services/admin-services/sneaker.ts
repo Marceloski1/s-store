@@ -12,6 +12,7 @@ type SneakerListQuery = {
   status?: ApiSneakerStatus | null
   sort?: ApiSneakerSort
   descending?: boolean
+  in_stock?: boolean
   q?: string
   brand_id?: string[]
   category_id?: string[]

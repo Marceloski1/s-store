@@ -1,4 +1,3 @@
-import { SneakerStatus } from "@/lib/api/types"
 import { Form } from "@workspace/ui/components/form"
 
 import { sneakerFormSchema } from "@/features/admin/api/schemas"
@@ -12,7 +11,6 @@ import { PhotosPanel } from "@/features/admin/components/photos-panel"
 import { SneakerContentSection } from "@/features/admin/components/sneaker-content-section"
 import { SneakerEditorHeader } from "@/features/admin/components/sneaker-editor-header"
 import { SneakerGeneralSection } from "@/features/admin/components/sneaker-general-section"
-import { SummaryPanel } from "@/features/admin/components/summary-panel"
 import { useSneakerEditor } from "@/features/admin/hooks/use-sneaker-editor"
 import type { ApiSneaker } from "@/lib/api/types"
 
@@ -41,11 +39,9 @@ export function SneakerEditor({
   return (
     <div className="flex flex-col gap-5">
       <SneakerEditorHeader
-        title={sneaker?.name ?? "Nuevo sneaker"}
-        status={sneaker?.status ?? null}
+        sneaker={sneaker}
         isSaving={isSaving}
-        formId={SNEAKER_FORM_ID}
-        onArchive={() => void editor.changeStatus(SneakerStatus.ARCHIVED)}
+        onChangeStatus={() => void editor.changeStatus()}
       />
 
       {(editor.error || editor.notice) && (
@@ -53,17 +49,19 @@ export function SneakerEditor({
           role={editor.error ? "alert" : "status"}
           className={
             editor.error
-              ? "border border-destructive/40 bg-destructive/10 px-4 py-3 text-[13px] font-semibold text-destructive"
-              : "border border-success/40 bg-success/10 px-4 py-3 text-[13px] font-semibold text-success"
+              ? "sticky top-2 z-10 rounded-lg border border-destructive/40 bg-card px-4 py-3 text-[13px] font-semibold text-destructive"
+              : "sticky top-2 z-10 rounded-lg border border-success/40 bg-card px-4 py-3 text-[13px] font-semibold text-success"
           }
         >
           {editor.error ?? editor.notice}
         </p>
       )}
 
-      <p className="text-xs text-muted-foreground">Los campos marcados con * son obligatorios.</p>
+      <p className="text-xs text-muted-foreground">
+        Los campos marcados con * son obligatorios.
+      </p>
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-5">
           <Form
             id={SNEAKER_FORM_ID}
@@ -73,18 +71,24 @@ export function SneakerEditor({
             onSubmit={editor.save}
             className="flex flex-col gap-5"
           >
-            {(form) => (
-              <>
-                <SneakerGeneralSection
-                  brands={brands}
-                  categories={categories}
-                  genders={genders}
-                  currencies={currencies}
-                  onRegenerateSlug={() => editor.regenerateSlug(form)}
-                />
-                <SneakerContentSection />
-              </>
-            )}
+            <SneakerGeneralSection
+              brands={brands}
+              categories={categories}
+              genders={genders}
+              currencies={currencies}
+            />
+            <SneakerContentSection />
+            <button
+              type="submit"
+              disabled={isSaving}
+              className="h-11 rounded-lg bg-primary px-6 text-sm font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60 sm:self-end"
+            >
+              {isSaving
+                ? "Guardando…"
+                : sneaker
+                  ? "Guardar cambios"
+                  : "Guardar borrador"}
+            </button>
           </Form>
           {sneaker && (
             <ColorwaysSection
@@ -105,28 +109,16 @@ export function SneakerEditor({
           )}
         </div>
 
-        <div className="flex flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-5">
           {sneaker ? (
-            <>
-              <PhotosPanel
-                images={sneaker.images}
-                disabled={isSaving}
-                onUpload={(files) => void editor.uploadImages(files)}
-                onMakePrimary={(imageId) =>
-                  void editor.markPrimaryImage(imageId)
-                }
-                onRemove={(imageId) => void editor.removeImage(imageId)}
-                onMove={(imageId, index) =>
-                  void editor.moveImage(imageId, index)
-                }
-              />
-              <SummaryPanel
-                stock={sneakerStock(sneaker)}
-                colorways={sneaker.colorways.length}
-                images={sneaker.images.length}
-                updatedAt={sneaker.updated_at}
-              />
-            </>
+            <PhotosPanel
+              images={sneaker.images}
+              disabled={isSaving}
+              onUpload={(files) => void editor.uploadImages(files)}
+              onMakePrimary={(imageId) => void editor.markPrimaryImage(imageId)}
+              onRemove={(imageId) => void editor.removeImage(imageId)}
+              onMove={(imageId, index) => void editor.moveImage(imageId, index)}
+            />
           ) : (
             <section className="flex flex-col gap-2 border border-dashed border-border bg-card p-5">
               <h2 className="text-[15px] font-extrabold">

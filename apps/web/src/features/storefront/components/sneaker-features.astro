@@ -11,19 +11,35 @@ const showSpecs = hasSpecs(sneaker.specs)
 ---
 
 {
-  (showSpecs || sneaker.description) && (
+  (showSpecs ||
+    sneaker.description ||
+    sneaker.usage ||
+    sneaker.testimonial) && (
     <section class="border-y border-border bg-muted">
-      <div class="mx-auto flex max-w-[1440px] flex-col gap-7 px-4 py-14 sm:px-8 lg:px-16">
+      <div class="mx-auto flex max-w-[1440px] flex-col gap-7 px-4 py-9 sm:px-8 lg:px-16">
         <div class="flex flex-wrap items-center gap-4">
-          <h2 class="font-display text-3xl leading-none font-extrabold tracking-tight text-foreground uppercase sm:text-4xl">
-            Características principales
+          <h2 class="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+            Detalles del modelo
           </h2>
         </div>
         {showSpecs && <SneakerSpecSheet specs={sneaker.specs} />}
         {sneaker.description && (
-          <p class="max-w-[980px] text-base leading-relaxed text-muted-foreground">
+          <p class="max-w-prose text-base leading-relaxed wrap-anywhere text-muted-foreground">
             {sneaker.description}
           </p>
+        )}
+        {sneaker.usage && sneaker.usage !== sneaker.description && (
+          <p class="max-w-prose leading-relaxed wrap-anywhere">
+            <strong>Uso recomendado</strong> {sneaker.usage}
+          </p>
+        )}
+        {sneaker.testimonial && (
+          <blockquote class="max-w-prose wrap-anywhere">
+            «{sneaker.testimonial.quote}»
+            <footer class="mt-1 text-sm text-muted-foreground">
+              {sneaker.testimonial.author}
+            </footer>
+          </blockquote>
         )}
       </div>
     </section>

@@ -1,71 +1,67 @@
 import { ChevronLeftIcon } from "@workspace/ui/components/icons/chevron-left"
-
-import { SneakerStatus } from "@/features/admin/api/types"
+import {
+  formatAdminDate,
+  publicationWarning,
+  STATUS_ACTIONS,
+} from "@/features/admin/api/types"
 import { StatusPill } from "@/features/admin/components/status-pill"
+import type { ApiSneaker } from "@/lib/api/types"
 
 type SneakerEditorHeaderProps = {
-  title: string
-  status: SneakerStatus | null
+  sneaker: ApiSneaker | null
   isSaving: boolean
-  formId: string
-  onArchive: () => void
+  onChangeStatus: () => void
 }
 
 export function SneakerEditorHeader({
-  title,
-  status,
+  sneaker,
   isSaving,
-  formId,
-  onArchive,
+  onChangeStatus,
 }: SneakerEditorHeaderProps) {
+  const warning = sneaker && publicationWarning(sneaker)
+  const action = sneaker && STATUS_ACTIONS[sneaker.status]
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
-      <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex min-w-0 flex-col items-start gap-2">
         <a
           href="/admin"
-          className="flex items-center gap-2 text-xs font-bold tracking-[0.06em] text-muted-foreground uppercase hover:text-primary"
+          className="flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-primary"
         >
-          <ChevronLeftIcon size={14} />
-          Volver a sneakers
+          <ChevronLeftIcon size={15} /> Modelos
         </a>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-display text-3xl leading-none font-extrabold tracking-tight text-foreground uppercase sm:text-4xl">
-            {title}
+          <h1 className="text-3xl font-extrabold tracking-tight wrap-anywhere sm:text-4xl">
+            {sneaker?.name ?? "Nuevo modelo"}
           </h1>
-          {status && <StatusPill status={status} />}
+          {sneaker && <StatusPill status={sneaker.status} />}
         </div>
+        {sneaker && (
+          <span className="text-xs text-muted-foreground">
+            Actualizado el {formatAdminDate(sneaker.updated_at)}
+          </span>
+        )}
       </div>
-      <div className="flex flex-wrap items-center gap-2.5">
-        {status === SneakerStatus.ACTIVE && (
+      {warning ? (
+        <p className="text-sm font-medium text-warning">{warning}</p>
+      ) : (
+        action && (
           <button
             type="button"
             disabled={isSaving}
-            onClick={onArchive}
-            className="h-11 border border-input bg-card px-4 text-xs font-extrabold tracking-[0.06em] text-destructive uppercase hover:bg-muted disabled:opacity-60"
+            onClick={() => {
+              if (
+                window.confirm(
+                  `¿${action.label} «${sneaker.name}»? ${action.message} Se usará la última versión guardada.`
+                )
+              )
+                onChangeStatus()
+            }}
+            className="h-11 rounded-lg border border-input bg-card px-4 text-sm font-bold hover:border-primary hover:text-primary disabled:opacity-60"
           >
-            Archivar
+            {action.label}
           </button>
-        )}
-        {status === null ? (
-          <button
-            type="submit"
-            form={formId}
-            disabled={isSaving}
-            className="h-11 bg-primary px-6 text-xs font-extrabold tracking-[0.06em] text-primary-foreground uppercase hover:bg-primary/90 disabled:opacity-60"
-          >
-            Guardar borrador
-          </button>
-        ) : (
-          <button
-            type="submit"
-            form={formId}
-            disabled={isSaving}
-            className="h-11 bg-primary px-6 text-xs font-extrabold tracking-[0.06em] text-primary-foreground uppercase hover:bg-primary/90 disabled:opacity-60"
-          >
-            {isSaving ? "Guardando…" : "Guardar cambios"}
-          </button>
-        )}
-      </div>
+        )
+      )}
     </div>
   )
 }

@@ -1,4 +1,6 @@
-import type { NamedResource } from "@/features/catalog/api/types"
+import { brandService } from "@/services/catalogs-services/brand"
+import { categoryService } from "@/services/catalogs-services/category"
+import type { NamedResource, ResourcePage } from "@/features/catalog/api/types"
 
 export type CatalogReferences = {
   brands: NamedResource[]
@@ -7,7 +9,24 @@ export type CatalogReferences = {
   categoryName: (id: string) => string
 }
 
-export const REFERENCE_PAGE_SIZE = 10
+async function allOptions(service: {
+  list(page: number, size: number): Promise<ResourcePage>
+}) {
+  const first = await service.list(1, 100)
+  const items = [...first.items]
+  for (let page = 2; page <= first.pages; page++) {
+    items.push(...(await service.list(page, 100)).items)
+  }
+  return items
+}
+
+export async function loadCatalogReferences(): Promise<CatalogReferences> {
+  const [brands, categories] = await Promise.all([
+    allOptions(brandService),
+    allOptions(categoryService),
+  ])
+  return toCatalogReferences(brands, categories)
+}
 
 function nameLookup(items: NamedResource[]): (id: string) => string {
   const names = new Map(items.map((item) => [item.id, item.name]))
