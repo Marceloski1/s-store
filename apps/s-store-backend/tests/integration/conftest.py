@@ -22,6 +22,12 @@ async def _create_schema(database_url: str) -> None:
     await engine.dispose()
 
 
+@pytest.fixture(autouse=True)
+def isolate_redis(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Never let a developer's running Redis supply responses or counters to tests.
+    monkeypatch.delenv("REDIS_URL", raising=False)
+
+
 @pytest.fixture
 def database_url(tmp_path: Path) -> str:
     url = f"sqlite+aiosqlite:///{(tmp_path / 'app.db').as_posix()}"

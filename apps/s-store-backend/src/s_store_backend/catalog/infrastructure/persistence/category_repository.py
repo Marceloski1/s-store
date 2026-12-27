@@ -2,10 +2,12 @@ from uuid import UUID
 
 from shared.domain.pagination import Page, PageParams
 from shared.domain.slug import Slug
-from sqlalchemy import func, select
+from shared.infrastructure.persistence.pagination import paginate
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from s_store_backend.catalog.domain.entities.category import Category
+from s_store_backend.catalog.domain.repositories.reference_filters import ReferenceFilters, ReferenceSort
 from s_store_backend.catalog.infrastructure.persistence.models import CategoryModel
 
 
@@ -24,15 +26,20 @@ class SqlAlchemyCategoryRepository:
         model = await self._session.scalar(select(CategoryModel).where(CategoryModel.slug == slug.value))
         return _to_entity(model) if model is not None else None
 
-    async def paginate(self, params: PageParams) -> Page[Category]:
-        total = await self._session.scalar(select(func.count()).select_from(CategoryModel)) or 0
-        models = await self._session.scalars(
-            select(CategoryModel)
-            .order_by(CategoryModel.name, CategoryModel.id)
-            .offset(params.offset)
-            .limit(params.size)
-        )
-        return Page(items=[_to_entity(model) for model in models], total=total, page=params.page, size=params.size)
+    async def paginate(
+        self, params: PageParams, filters: ReferenceFilters = ReferenceFilters()
+    ) -> Page[Category]:
+        query = select(CategoryModel)
+        if term := (filters.q or "").strip():
+            query = query.where(
+                or_(
+                    CategoryModel.name.icontains(term, autoescape=True),
+                    CategoryModel.slug.icontains(term, autoescape=True),
+                )
+            )
+        column = CategoryModel.slug if filters.sort == ReferenceSort.SLUG else CategoryModel.name
+        query = query.order_by(column.desc() if filters.descending else column.asc(), CategoryModel.id)
+        return await paginate(self._session, query, params, _to_entity)
 
     async def delete(self, category: Category) -> None:
         model = await self._session.get(CategoryModel, category.id)

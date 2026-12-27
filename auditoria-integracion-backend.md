@@ -64,10 +64,10 @@ uv sync
 ### 2. Base de datos
 
 ```bash
-docker compose -f apps/s-store-backend/compose.yaml up -d
+docker compose --env-file apps/s-store-backend/.env.development -f apps/s-store-backend/compose.yaml up -d
 ```
 
-Levanta PostgreSQL 18 en `localhost:5434` con usuario `s_store`, contraseña `s_store` y base `s_store_dev`.
+Define `POSTGRES_PASSWORD` y `REDIS_PASSWORD` en el archivo privado antes de ejecutar el comando. El entorno expone PostgreSQL en `localhost:5434` y Redis en `localhost:6379`. Consulta la [configuración de la API](apps/s-store-backend/README.md) si usas Compose sin Aspire.
 
 ### 3. Variables de entorno
 
@@ -76,15 +76,18 @@ Los `.env*` están ignorados por git; se parte de los `.env.example`.
 `apps/s-store-backend/.env.development`:
 
 ```env
-DATABASE_URL=postgresql://s_store:s_store@localhost:5434/s_store_dev
+DATABASE_URL=
+REDIS_URL=
+POSTGRES_PASSWORD=
+REDIS_PASSWORD=
 DATABASE_ECHO=false
 DATABASE_POOLED=false
 CORS_ORIGINS=["http://localhost:4321"]
 CLOUDINARY_CLOUD_NAME=<tu-cloud-name>
-CLOUDINARY_API_KEY=<tu-api-key>
-CLOUDINARY_API_SECRET=<tu-api-secret>
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
 CLOUDINARY_FOLDER=s-store/development
-JWT_SECRET=<cadena-larga-aleatoria>
+JWT_SECRET=
 JWT_EXPIRES_MINUTES=480
 ```
 
@@ -113,7 +116,7 @@ En dos terminales, desde la raíz:
 
 ```bash
 uv run s-store-backend
-pnpm dev
+pnpm dev:web
 ```
 
 | Servicio | URL |

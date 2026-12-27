@@ -2,10 +2,12 @@ from uuid import UUID
 
 from shared.domain.pagination import Page, PageParams
 from shared.domain.slug import Slug
-from sqlalchemy import func, select
+from shared.infrastructure.persistence.pagination import paginate
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from s_store_backend.catalog.domain.entities.brand import Brand
+from s_store_backend.catalog.domain.repositories.reference_filters import ReferenceFilters, ReferenceSort
 from s_store_backend.catalog.infrastructure.persistence.models import BrandModel
 
 
@@ -24,12 +26,20 @@ class SqlAlchemyBrandRepository:
         model = await self._session.scalar(select(BrandModel).where(BrandModel.slug == slug.value))
         return _to_entity(model) if model is not None else None
 
-    async def paginate(self, params: PageParams) -> Page[Brand]:
-        total = await self._session.scalar(select(func.count()).select_from(BrandModel)) or 0
-        models = await self._session.scalars(
-            select(BrandModel).order_by(BrandModel.name, BrandModel.id).offset(params.offset).limit(params.size)
-        )
-        return Page(items=[_to_entity(model) for model in models], total=total, page=params.page, size=params.size)
+    async def paginate(
+        self, params: PageParams, filters: ReferenceFilters = ReferenceFilters()
+    ) -> Page[Brand]:
+        query = select(BrandModel)
+        if term := (filters.q or "").strip():
+            query = query.where(
+                or_(
+                    BrandModel.name.icontains(term, autoescape=True),
+                    BrandModel.slug.icontains(term, autoescape=True),
+                )
+            )
+        column = BrandModel.slug if filters.sort == ReferenceSort.SLUG else BrandModel.name
+        query = query.order_by(column.desc() if filters.descending else column.asc(), BrandModel.id)
+        return await paginate(self._session, query, params, _to_entity)
 
     async def delete(self, brand: Brand) -> None:
         model = await self._session.get(BrandModel, brand.id)

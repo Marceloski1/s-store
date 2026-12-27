@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from shared.presentation.http.dependencies import PageParamsDep, UnitOfWorkDep
 from shared.presentation.http.schemas import PageResponse
 
@@ -12,6 +12,7 @@ from s_store_backend.catalog.application.use_cases.category import (
     ListCategories,
     UpdateCategory,
 )
+from s_store_backend.catalog.domain.repositories.reference_filters import ReferenceFilters, ReferenceSort
 from s_store_backend.catalog.presentation.http.dependencies import CategoryRepositoryDep, SneakerRepositoryDep
 from s_store_backend.catalog.presentation.http.schemas import CategoryRequest, CategoryResponse
 from s_store_backend.identity.presentation.http.dependencies import require_admin
@@ -33,7 +34,7 @@ async def create_category(
     repository: CategoryRepositoryDep,
     unit_of_work: UnitOfWorkDep,
 ) -> CategoryResponse:
-    command = CreateCategoryCommand(name=body.name)
+    command = CreateCategoryCommand(name=body.name, slug=body.slug)
     return CategoryResponse.model_validate(await CreateCategory(repository, unit_of_work).execute(command))
 
 
@@ -41,8 +42,12 @@ async def create_category(
 async def list_categories(
     repository: CategoryRepositoryDep,
     page_params: PageParamsDep,
+    q: str | None = Query(default=None, max_length=100),
+    sort: ReferenceSort = ReferenceSort.NAME,
+    descending: bool = False,
 ) -> PageResponse[CategoryResponse]:
-    page = await ListCategories(repository).execute(page_params)
+    filters = ReferenceFilters(q=q, sort=sort, descending=descending)
+    page = await ListCategories(repository).execute(page_params, filters)
     return PageResponse[CategoryResponse].from_page(page.map(CategoryResponse.model_validate))
 
 
@@ -62,7 +67,7 @@ async def update_category(
     repository: CategoryRepositoryDep,
     unit_of_work: UnitOfWorkDep,
 ) -> CategoryResponse:
-    command = UpdateCategoryCommand(category_id=category_id, name=body.name)
+    command = UpdateCategoryCommand(category_id=category_id, name=body.name, slug=body.slug)
     return CategoryResponse.model_validate(await UpdateCategory(repository, unit_of_work).execute(command))
 
 

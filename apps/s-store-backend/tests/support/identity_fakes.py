@@ -6,6 +6,7 @@ from shared.domain.pagination import Page, PageParams
 from s_store_backend.identity.application.ports.token_service import TokenClaims
 from s_store_backend.identity.domain.entities.user import User
 from s_store_backend.identity.domain.errors import NotAuthenticated
+from s_store_backend.identity.domain.repositories.user_repository import UserFilters
 from s_store_backend.identity.domain.value_objects.email import Email
 from s_store_backend.identity.domain.value_objects.role import Role
 
@@ -24,7 +25,7 @@ class InMemoryUserRepository:
     async def get_by_email(self, email: Email) -> User | None:
         return next((replace(user) for user in self._items.values() if user.email == email), None)
 
-    async def paginate(self, params: PageParams) -> Page[User]:
+    async def paginate(self, params: PageParams, filters: UserFilters = UserFilters()) -> Page[User]:
         ordered = sorted(self._items.values(), key=lambda user: (user.name, user.id))
         return Page(
             items=[replace(user) for user in ordered[params.offset : params.offset + params.size]],

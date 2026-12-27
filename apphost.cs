@@ -3,6 +3,7 @@
 #:property UserSecretsId=s-store-apphost
 #:package Aspire.Hosting.JavaScript@13.6.5
 #:package Aspire.Hosting.PostgreSQL@13.6.5
+#:package Aspire.Hosting.Redis@13.6.5
 #:package YamlDotNet@18.1.2
 
 using Aspire.Hosting.ApplicationModel;
@@ -19,6 +20,10 @@ var postgres = builder.AddPostgres("postgres", port: 5434)
         .WithHostPort(5050));
 
 var database = postgres.AddDatabase("store", "s_store_dev");
+
+var redis = builder.AddRedis("redis")
+    .WithImage("redis", "8-alpine")
+    .WithImagePullPolicy(ImagePullPolicy.Missing);
 
 const string backend = "apps/s-store-backend";
 var migrations = builder.AddExecutable("migrations", "uv", backend,
@@ -44,6 +49,7 @@ var api = builder.AddExecutable("api", "uv", backend,
         "run", "--frozen", "uvicorn", "s_store_backend.asgi:app", "--reload", "--reload-dir", "src")
     .WithEnvironment("APP_ENV", "development")
     .WithEnvironment("DATABASE_URL", database.Resource.UriExpression)
+    .WithEnvironment("REDIS_URL", redis.Resource.UriExpression)
     .WithHttpEndpoint(port: 8000, env: "UVICORN_PORT", isProxied: false)
     .WithHttpHealthCheck("/catalog/facets")
     .WaitForCompletion(ready);

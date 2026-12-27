@@ -1,5 +1,6 @@
 import asyncio
 
+import pytest
 from fastapi.testclient import TestClient
 
 from s_store_backend.identity.domain.value_objects.role import Role
@@ -80,3 +81,15 @@ def test_deactivated_users_lose_their_session(http_client: TestClient) -> None:
 
     assert http_client.get("/auth/me").status_code == 401
     assert http_client.get("/sneakers").status_code == 401
+
+
+@pytest.mark.parametrize("email", [ADMIN_EMAIL, SUPER_ADMIN_EMAIL])
+def test_change_password_checks_session_and_current_password(http_client: TestClient, email: str) -> None:
+    body = {"current_password": PASSWORD, "new_password": "NewLocalPassword!"}
+    assert http_client.post("/auth/password", json=body).status_code == 401
+    login(http_client, email)
+    invalid = {**body, "current_password": "WrongPassword!"}
+    assert http_client.post("/auth/password", json=invalid).status_code == 401
+    assert http_client.post("/auth/password", json=body).status_code == 204
+    assert http_client.post("/auth/login", json={"email": email, "password": PASSWORD}).status_code == 401
+    login(http_client, email, body["new_password"])

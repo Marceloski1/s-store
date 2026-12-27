@@ -8,6 +8,7 @@ from s_store_backend.catalog.application.dtos.brand import BrandDTO, CreateBrand
 from s_store_backend.catalog.domain.entities.brand import Brand
 from s_store_backend.catalog.domain.errors import BrandInUse, BrandNotFound, BrandSlugAlreadyExists
 from s_store_backend.catalog.domain.repositories.brand_repository import BrandRepository
+from s_store_backend.catalog.domain.repositories.reference_filters import ReferenceFilters
 from s_store_backend.catalog.domain.repositories.sneaker_repository import SneakerRepository
 
 
@@ -49,8 +50,8 @@ class ListBrands:
     def __init__(self, repository: BrandRepository) -> None:
         self._repository = repository
 
-    async def execute(self, params: PageParams) -> Page[BrandDTO]:
-        page = await self._repository.paginate(params)
+    async def execute(self, params: PageParams, filters: ReferenceFilters = ReferenceFilters()) -> Page[BrandDTO]:
+        page = await self._repository.paginate(params, filters)
         return page.map(BrandDTO.from_entity)
 
 

@@ -2,10 +2,12 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from shared.domain.pagination import Page, PageParams
-from sqlalchemy import func, select
+from shared.infrastructure.persistence.pagination import paginate
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from s_store_backend.identity.domain.entities.user import User
+from s_store_backend.identity.domain.repositories.user_repository import UserFilters, UserSort
 from s_store_backend.identity.domain.value_objects.email import Email
 from s_store_backend.identity.infrastructure.persistence.models import UserModel
 
@@ -36,12 +38,24 @@ class SqlAlchemyUserRepository:
         model = await self._session.scalar(select(UserModel).where(UserModel.email == email.value))
         return _to_entity(model) if model is not None else None
 
-    async def paginate(self, params: PageParams) -> Page[User]:
-        total = await self._session.scalar(select(func.count()).select_from(UserModel)) or 0
-        models = await self._session.scalars(
-            select(UserModel).order_by(UserModel.name, UserModel.id).offset(params.offset).limit(params.size)
-        )
-        return Page(items=[_to_entity(model) for model in models], total=total, page=params.page, size=params.size)
+    async def paginate(self, params: PageParams, filters: UserFilters = UserFilters()) -> Page[User]:
+        query = select(UserModel)
+        if term := (filters.q or "").strip():
+            query = query.where(
+                or_(UserModel.name.icontains(term, autoescape=True), UserModel.email.icontains(term, autoescape=True))
+            )
+        if filters.role is not None:
+            query = query.where(UserModel.role == filters.role)
+        if filters.is_active is not None:
+            query = query.where(UserModel.is_active.is_(filters.is_active))
+        column = {
+            UserSort.NAME: UserModel.name,
+            UserSort.EMAIL: UserModel.email,
+            UserSort.ROLE: UserModel.role,
+            UserSort.CREATED_AT: UserModel.created_at,
+        }[filters.sort]
+        query = query.order_by(column.desc() if filters.descending else column.asc(), UserModel.id)
+        return await paginate(self._session, query, params, _to_entity)
 
     async def delete(self, user: User) -> None:
         model = await self._session.get(UserModel, user.id)

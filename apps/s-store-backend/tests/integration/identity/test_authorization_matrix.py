@@ -21,7 +21,7 @@ PUBLIC_ROUTES = {
     ("GET", "/catalog/sneakers/{slug}"),
     ("GET", "/catalog/facets"),
 }
-SESSION_ROUTES = {("GET", "/auth/me")}
+SESSION_ROUTES = {("GET", "/auth/me"), ("POST", "/auth/password")}
 PATH_VALUES = {"slug": "air-max-90", "size": "42"}
 
 

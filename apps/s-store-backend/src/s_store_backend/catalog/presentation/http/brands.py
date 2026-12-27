@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from shared.presentation.http.dependencies import PageParamsDep, UnitOfWorkDep
 from shared.presentation.http.schemas import PageResponse
 
@@ -12,6 +12,7 @@ from s_store_backend.catalog.application.use_cases.brand import (
     ListBrands,
     UpdateBrand,
 )
+from s_store_backend.catalog.domain.repositories.reference_filters import ReferenceFilters, ReferenceSort
 from s_store_backend.catalog.presentation.http.dependencies import BrandRepositoryDep, SneakerRepositoryDep
 from s_store_backend.catalog.presentation.http.schemas import BrandRequest, BrandResponse
 from s_store_backend.identity.presentation.http.dependencies import require_admin
@@ -33,13 +34,20 @@ async def create_brand(
     repository: BrandRepositoryDep,
     unit_of_work: UnitOfWorkDep,
 ) -> BrandResponse:
-    brand = await CreateBrand(repository, unit_of_work).execute(CreateBrandCommand(name=body.name))
+    brand = await CreateBrand(repository, unit_of_work).execute(CreateBrandCommand(name=body.name, slug=body.slug))
     return BrandResponse.model_validate(brand)
 
 
 @router.get("")
-async def list_brands(repository: BrandRepositoryDep, page_params: PageParamsDep) -> PageResponse[BrandResponse]:
-    page = await ListBrands(repository).execute(page_params)
+async def list_brands(
+    repository: BrandRepositoryDep,
+    page_params: PageParamsDep,
+    q: str | None = Query(default=None, max_length=100),
+    sort: ReferenceSort = ReferenceSort.NAME,
+    descending: bool = False,
+) -> PageResponse[BrandResponse]:
+    filters = ReferenceFilters(q=q, sort=sort, descending=descending)
+    page = await ListBrands(repository).execute(page_params, filters)
     return PageResponse[BrandResponse].from_page(page.map(BrandResponse.model_validate))
 
 
@@ -59,7 +67,7 @@ async def update_brand(
     repository: BrandRepositoryDep,
     unit_of_work: UnitOfWorkDep,
 ) -> BrandResponse:
-    command = UpdateBrandCommand(brand_id=brand_id, name=body.name)
+    command = UpdateBrandCommand(brand_id=brand_id, name=body.name, slug=body.slug)
     return BrandResponse.model_validate(await UpdateBrand(repository, unit_of_work).execute(command))
 
 

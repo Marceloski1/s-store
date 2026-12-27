@@ -8,7 +8,7 @@ from s_store_backend.identity.application.ports.password_hasher import PasswordH
 from s_store_backend.identity.domain.entities.user import User
 from s_store_backend.identity.domain.error_codes import CannotManageUserReason
 from s_store_backend.identity.domain.errors import CannotManageUser, EmailAlreadyExists, UserNotFound
-from s_store_backend.identity.domain.repositories.user_repository import UserRepository
+from s_store_backend.identity.domain.repositories.user_repository import UserFilters, UserRepository
 from s_store_backend.identity.domain.value_objects.email import Email
 from s_store_backend.identity.domain.value_objects.password import validate_password
 from s_store_backend.identity.domain.value_objects.role import Role
@@ -59,8 +59,8 @@ class ListUsers:
     def __init__(self, repository: UserRepository) -> None:
         self._repository = repository
 
-    async def execute(self, params: PageParams) -> Page[UserDTO]:
-        page = await self._repository.paginate(params)
+    async def execute(self, params: PageParams, filters: UserFilters = UserFilters()) -> Page[UserDTO]:
+        page = await self._repository.paginate(params, filters)
         return page.map(UserDTO.from_entity)
 
 

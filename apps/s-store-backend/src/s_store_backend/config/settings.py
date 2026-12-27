@@ -4,7 +4,7 @@ from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import SecretStr, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
@@ -20,15 +20,21 @@ class Environment(StrEnum):
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(extra="ignore")
+    model_config = SettingsConfigDict(extra="ignore", env_ignore_empty=True)
 
     app_env: Environment = Environment.DEVELOPMENT
-    database_url: str
+    database_url: str = Field(repr=False)
+    redis_url: SecretStr | None = None
+    catalog_cache_ttl_seconds: int = Field(default=60, ge=1, le=3600)
+    rate_limit_window_seconds: int = Field(default=60, ge=1, le=3600)
+    rate_limit_auth: int = Field(default=10, ge=1)
+    rate_limit_read: int = Field(default=240, ge=1)
+    rate_limit_write: int = Field(default=60, ge=1)
     database_echo: bool = False
     database_pooled: bool = False
     cors_origins: list[str] = []
     cloudinary_cloud_name: str | None = None
-    cloudinary_api_key: str | None = None
+    cloudinary_api_key: str | None = Field(default=None, repr=False)
     cloudinary_api_secret: SecretStr | None = None
     cloudinary_folder: str = "s-store"
     jwt_secret: SecretStr | None = None
@@ -36,7 +42,7 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _ensure_jwt_secret(self) -> Settings:
-        if self.jwt_secret is None:
+        if self.jwt_secret is None or not self.jwt_secret.get_secret_value().strip():
             if self.app_env is Environment.PRODUCTION:
                 raise ValueError("JWT_SECRET is required in production")
             self.jwt_secret = SecretStr(secrets.token_urlsafe(32))

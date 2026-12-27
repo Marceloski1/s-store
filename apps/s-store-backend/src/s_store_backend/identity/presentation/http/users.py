@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from shared.presentation.http.dependencies import PageParamsDep, UnitOfWorkDep
 from shared.presentation.http.schemas import PageResponse
 
@@ -11,6 +11,8 @@ from s_store_backend.identity.application.use_cases.user import (
     ListUsers,
     UpdateAdminUser,
 )
+from s_store_backend.identity.domain.repositories.user_repository import UserFilters, UserSort
+from s_store_backend.identity.domain.value_objects.role import Role
 from s_store_backend.identity.presentation.http.dependencies import (
     PasswordHasherDep,
     SuperAdminDep,
@@ -29,8 +31,17 @@ router = APIRouter(
 
 
 @router.get("")
-async def list_users(repository: UserRepositoryDep, page_params: PageParamsDep) -> PageResponse[UserResponse]:
-    page = await ListUsers(repository).execute(page_params)
+async def list_users(
+    repository: UserRepositoryDep,
+    page_params: PageParamsDep,
+    q: str | None = Query(default=None, max_length=100),
+    sort: UserSort = UserSort.NAME,
+    descending: bool = False,
+    role: Role | None = None,
+    is_active: bool | None = None,
+) -> PageResponse[UserResponse]:
+    filters = UserFilters(q=q, sort=sort, descending=descending, role=role, is_active=is_active)
+    page = await ListUsers(repository).execute(page_params, filters)
     return PageResponse[UserResponse].from_page(page.map(UserResponse.model_validate))
 
 

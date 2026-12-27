@@ -9,6 +9,7 @@ from shared.domain.slug import Slug
 from s_store_backend.catalog.domain.entities.brand import Brand
 from s_store_backend.catalog.domain.entities.category import Category
 from s_store_backend.catalog.domain.entities.sneaker import Sneaker
+from s_store_backend.catalog.domain.repositories.reference_filters import ReferenceFilters
 from s_store_backend.catalog.domain.repositories.sneaker_repository import CatalogFacets, SneakerFilters
 from s_store_backend.catalog.domain.value_objects.sneaker_status import SneakerStatus
 from support.image_storage import InMemoryImageStorage
@@ -28,7 +29,7 @@ class InMemoryRepository[E: (Brand, Category)]:
     async def get_by_slug(self, slug: Slug) -> E | None:
         return next((replace(entity) for entity in self._items.values() if entity.slug == slug), None)
 
-    async def paginate(self, params: PageParams) -> Page[E]:
+    async def paginate(self, params: PageParams, filters: ReferenceFilters = ReferenceFilters()) -> Page[E]:
         ordered = sorted(self._items.values(), key=lambda entity: (entity.name, entity.id))
         return Page(
             items=[replace(entity) for entity in ordered[params.offset : params.offset + params.size]],

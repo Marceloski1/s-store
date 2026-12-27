@@ -47,4 +47,9 @@ UNAUTHORIZED_RESPONSE = {status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse}}
 FORBIDDEN_RESPONSE = {status.HTTP_403_FORBIDDEN: {"model": ErrorResponse}}
 BAD_GATEWAY_RESPONSE = {status.HTTP_502_BAD_GATEWAY: {"model": ErrorResponse}}
 AUTH_RESPONSES = UNAUTHORIZED_RESPONSE | FORBIDDEN_RESPONSE
-DEFAULT_ERROR_RESPONSES = UNPROCESSABLE_RESPONSE
+DEFAULT_ERROR_RESPONSES = UNPROCESSABLE_RESPONSE | {
+    status.HTTP_429_TOO_MANY_REQUESTS: {
+        "model": ErrorResponse,
+        "headers": {"Retry-After": {"description": "Seconds until retry", "schema": {"type": "integer"}}},
+    }
+}

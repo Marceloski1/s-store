@@ -2,7 +2,7 @@
 
 ## Desarrollo local con Aspire
 
-Necesitas Docker activo, .NET SDK 10, la CLI de Aspire 13.6.5, Node.js 24, pnpm 10.33.4 y uv con Python 3.14. Docker debe tener disponibles las imágenes `postgres:18-alpine` y `dpage/pgadmin4:latest`. Aspire usa exclusivamente las copias locales de esas imágenes.
+Necesitas Docker activo, .NET SDK 10, la CLI de Aspire 13.6.5, Node.js 24, pnpm 10.33.4 y uv con Python 3.14. Docker debe tener disponibles las imágenes `postgres:18-alpine` y `dpage/pgadmin4:latest`. Aspire usa exclusivamente las copias locales de esas imágenes. Para Redis usa `redis:8-alpine` y la descarga solo si falta.
 
 Desde la raíz del repositorio, ejecuta
 
@@ -10,7 +10,7 @@ Desde la raíz del repositorio, ejecuta
 pnpm dev
 ```
 
-El [AppHost](apphost.cs) inicia PostgreSQL y pgAdmin, aplica las migraciones de Alembic, prepara las cuentas locales y arranca FastAPI. Cuando la API está lista, inicia Astro con pnpm. La primera ejecución puede descargar dependencias de NuGet, Python y Node.js.
+El [AppHost](apphost.cs) inicia PostgreSQL, Redis y pgAdmin, aplica las migraciones de Alembic, prepara las cuentas locales y arranca FastAPI. Cuando la API está lista, inicia Astro con pnpm. La primera ejecución puede descargar dependencias de NuGet, Python y Node.js.
 
 | Servicio       | Dirección local                       |
 | -------------- | ------------------------------------- |
@@ -52,9 +52,11 @@ Si cambias una contraseña en el panel, usa la nueva. El secreto inicial se cons
 
 ### Datos y configuración
 
-Aspire proporciona `DATABASE_URL` a Alembic, al seeder y a FastAPI, y `API_URL` a Astro. Gestiona las credenciales de PostgreSQL y conserva los datos en un volumen de Docker entre reinicios.
+Aspire proporciona `DATABASE_URL` a Alembic, al seeder y a FastAPI. También configura `REDIS_URL` en FastAPI y `API_URL` en Astro. Gestiona las credenciales de PostgreSQL y conserva los datos en un volumen de Docker entre reinicios.
 
 El [Compose del backend](apps/s-store-backend/compose.yaml) usa otro volumen y el mismo puerto 5434. Si está activo, detenlo antes de iniciar Aspire.
+
+Consulta la [guía de la API](apps/s-store-backend/README.md) para los filtros, el orden, los límites de peticiones, la caché de Redis y las pruebas con pytest.
 
 ## Componentes de la interfaz
 

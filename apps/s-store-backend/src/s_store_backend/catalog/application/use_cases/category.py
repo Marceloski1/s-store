@@ -12,6 +12,7 @@ from s_store_backend.catalog.application.dtos.category import (
 from s_store_backend.catalog.domain.entities.category import Category
 from s_store_backend.catalog.domain.errors import CategoryInUse, CategoryNotFound, CategorySlugAlreadyExists
 from s_store_backend.catalog.domain.repositories.category_repository import CategoryRepository
+from s_store_backend.catalog.domain.repositories.reference_filters import ReferenceFilters
 from s_store_backend.catalog.domain.repositories.sneaker_repository import SneakerRepository
 
 
@@ -53,8 +54,8 @@ class ListCategories:
     def __init__(self, repository: CategoryRepository) -> None:
         self._repository = repository
 
-    async def execute(self, params: PageParams) -> Page[CategoryDTO]:
-        page = await self._repository.paginate(params)
+    async def execute(self, params: PageParams, filters: ReferenceFilters = ReferenceFilters()) -> Page[CategoryDTO]:
+        page = await self._repository.paginate(params, filters)
         return page.map(CategoryDTO.from_entity)
 
 
