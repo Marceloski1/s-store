@@ -26,6 +26,7 @@ async def _create_schema(database_url: str) -> None:
 def isolate_redis(monkeypatch: pytest.MonkeyPatch) -> None:
     # Never let a developer's running Redis supply responses or counters to tests.
     monkeypatch.delenv("REDIS_URL", raising=False)
+    monkeypatch.delenv("VERCEL_ENV", raising=False)
 
 
 @pytest.fixture

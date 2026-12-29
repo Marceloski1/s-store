@@ -50,6 +50,25 @@ def test_unavailable_redis_keeps_catalog_available_and_limits_active(app: FastAP
 
 
 @pytest.mark.skipif(not os.getenv("TEST_REDIS_URL"), reason="Requires an isolated TEST_REDIS_URL")
+def test_vercel_preview_separates_counters_and_catalog_from_production(
+    database_url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    redis_url = os.environ["TEST_REDIS_URL"]
+    address = (str(uuid4()), 5000)
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("JWT_SECRET", uuid4().hex)
+    with Redis.from_url(redis_url) as redis:
+        for environment in ("production", "preview"):
+            monkeypatch.setenv("VERCEL_ENV", environment)
+            settings = Settings(_env_file=None, database_url=database_url, redis_url=redis_url, rate_limit_read=1)
+            assert settings.cookie_secure
+            with TestClient(create_app(settings), client=address) as client:
+                assert client.get("/catalog/facets").status_code == 200
+                assert client.get("/catalog/facets").status_code == 429
+                assert redis.exists(f"s-store:{environment}:catalog:v1:generation")
+
+
+@pytest.mark.skipif(not os.getenv("TEST_REDIS_URL"), reason="Requires an isolated TEST_REDIS_URL")
 def test_redis_counters_are_shared_between_workers(database_url: str) -> None:
     settings = Settings(
         _env_file=None, database_url=database_url, redis_url=os.environ["TEST_REDIS_URL"], rate_limit_auth=1

@@ -42,7 +42,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
         app.state.rate_limiter = RateLimiter(redis, resolved_settings)
         app.state.catalog_cache = CatalogCache(
-            redis, resolved_settings.app_env.value, resolved_settings.catalog_cache_ttl_seconds
+            redis, resolved_settings.redis_namespace, resolved_settings.catalog_cache_ttl_seconds
         )
         try:
             yield

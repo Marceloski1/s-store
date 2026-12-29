@@ -15,7 +15,7 @@ class RateLimiter:
 
     def __init__(self, redis: Redis | None, settings: Settings) -> None:
         self._redis = redis
-        self._prefix = f"s-store:{settings.app_env.value}:limits"
+        self._prefix = f"s-store:{settings.redis_namespace}:limits"
         self._seconds = settings.rate_limit_window_seconds
         self._limits = {
             "auth": settings.rate_limit_auth,

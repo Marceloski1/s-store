@@ -28,6 +28,12 @@ Al superar el límite, la API devuelve HTTP 429, código `RATE_LIMITED` y la esp
 
 Solo se guardan en caché las respuestas correctas del listado, el detalle y las facetas de `/catalog`. Una escritura satisfactoria del catálogo invalida su generación. Las entradas caducan al cabo de `CATALOG_CACHE_TTL_SECONDS` segundos, 60 por defecto. Si falta Redis o falla, se consulta la base de datos y se cuentan las peticiones en la memoria de cada proceso. Durante ese intervalo los contadores dejan de compartirse. La instancia que no pudo invalidar reintenta antes de leer la caché. Otra réplica puede ver datos anteriores hasta la siguiente invalidación o el vencimiento.
 
+### Redis en Vercel
+
+Conecta Upstash for Redis desde el Marketplace de Vercel y comprueba que la integración proporcione `REDIS_URL` con TLS (`rediss://`). La API usa el protocolo Redis. Las variables de la API REST de Upstash por sí solas no bastan. Tras conectar el servicio hay que crear un nuevo despliegue para que reciba las variables.
+
+La API usa `VERCEL_ENV` para separar las claves de caché y los contadores de Preview y Production, incluso si ambos usan `APP_ENV=production`. Fuera de Vercel usa `APP_ENV`. Si se comparte una instancia, los entornos comparten también la cuota y las credenciales. Para aislar el acceso, usa instancias independientes.
+
 ## Compose sin Aspire
 
 Copia `.env.example` a un archivo privado `.env.development` y configura `POSTGRES_PASSWORD` y `REDIS_PASSWORD`. Define `DATABASE_URL` y `REDIS_URL` con esas credenciales para PostgreSQL en el puerto 5434 y Redis en el 6379 de localhost. Usa credenciales distintas, codificadas para URL. Conserva la contraseña original de cualquier volumen ya inicializado. Sin Aspire, desde este directorio ejecuta

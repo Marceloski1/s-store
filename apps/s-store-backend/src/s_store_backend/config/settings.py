@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     app_env: Environment = Environment.DEVELOPMENT
     database_url: str = Field(repr=False)
     redis_url: SecretStr | None = None
+    vercel_env: str | None = None
     catalog_cache_ttl_seconds: int = Field(default=60, ge=1, le=3600)
     rate_limit_window_seconds: int = Field(default=60, ge=1, le=3600)
     rate_limit_auth: int = Field(default=10, ge=1)
@@ -47,6 +48,11 @@ class Settings(BaseSettings):
                 raise ValueError("JWT_SECRET is required in production")
             self.jwt_secret = SecretStr(secrets.token_urlsafe(32))
         return self
+
+    @property
+    def redis_namespace(self) -> str:
+        # Vercel previews also run with APP_ENV=production for secure cookies.
+        return self.vercel_env or self.app_env.value
 
     @property
     def cookie_secure(self) -> bool:
