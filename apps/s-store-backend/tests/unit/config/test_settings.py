@@ -1,6 +1,6 @@
 import pytest
 
-from s_store_backend.config.settings import Settings, to_async_database_url
+from s_store_backend.config.settings import Environment, Settings, get_settings, to_async_database_url
 
 
 def test_converts_neon_url_to_asyncpg_url() -> None:
@@ -78,3 +78,32 @@ def test_reads_jwt_settings_from_environment(monkeypatch: pytest.MonkeyPatch) ->
     assert settings.jwt_secret.get_secret_value() == "production-secret-value"
     assert "production-secret-value" not in repr(settings)
     assert (settings.jwt_expires_minutes, settings.cookie_secure) == (60, True)
+
+
+@pytest.mark.parametrize("target", ["preview", "production"])
+def test_vercel_uses_secure_settings_and_separate_cache_keys(monkeypatch: pytest.MonkeyPatch, target: str) -> None:
+    monkeypatch.setenv("VERCEL_ENV", target)
+    monkeypatch.delenv("APP_ENV", raising=False)
+    monkeypatch.setenv("DATABASE_URL", "sqlite+aiosqlite:///:memory:")
+    monkeypatch.setenv("JWT_SECRET", "test-only")
+    get_settings.cache_clear()
+    try:
+        settings = get_settings()
+        assert settings.app_env is Environment.PRODUCTION
+        assert settings.cookie_secure
+        assert settings.redis_namespace == target
+    finally:
+        get_settings.cache_clear()
+
+
+def test_vercel_does_not_fall_back_to_local_secrets(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("VERCEL_ENV", "production")
+    monkeypatch.setenv("APP_ENV", "development")
+    monkeypatch.setenv("DATABASE_URL", "sqlite+aiosqlite:///:memory:")
+    monkeypatch.delenv("JWT_SECRET", raising=False)
+    get_settings.cache_clear()
+    try:
+        with pytest.raises(ValueError, match="JWT_SECRET"):
+            get_settings()
+    finally:
+        get_settings.cache_clear()

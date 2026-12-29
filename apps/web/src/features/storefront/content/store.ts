@@ -16,7 +16,7 @@ export const STORE_ADDRESSES = [
 
 // TODO(store): revisar los contactos de WhatsApp y la información de sneakers que se ofrece
 export const WHATSAPP_CONTACTS = [
-  { label: "+53 55393216", href: "https://wa.me/55393216" },
+  { label: "+53 55393216", href: "https://wa.me/5355393216" },
 ] as const
 
 export const PRIMARY_WHATSAPP = WHATSAPP_CONTACTS[0]

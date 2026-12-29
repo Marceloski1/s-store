@@ -81,5 +81,8 @@ def env_files_for(app_env: Environment) -> tuple[Path, ...]:
 
 @lru_cache
 def get_settings() -> Settings:
+    if os.environ.get("VERCEL_ENV") in {"production", "preview"}:
+        # Both hosted environments use HTTPS and secrets injected by Vercel.
+        return Settings(app_env=Environment.PRODUCTION, _env_file=None)
     app_env = Environment(os.environ.get("APP_ENV", Environment.DEVELOPMENT))
     return Settings(_env_file=env_files_for(app_env))

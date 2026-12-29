@@ -5,7 +5,7 @@ from fastapi import Depends, UploadFile
 
 from s_store_backend.catalog.domain.errors import InvalidImage
 
-MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
+MAX_IMAGE_SIZE_BYTES = 4 * 1024 * 1024
 ALLOWED_IMAGE_TYPES = frozenset({"image/jpeg", "image/png", "image/webp"})
 
 

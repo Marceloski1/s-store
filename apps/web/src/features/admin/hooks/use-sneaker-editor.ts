@@ -4,7 +4,6 @@ import type { FormApi } from "@workspace/ui/components/form"
 
 import { colorwayRequest, formToRequest } from "@/features/admin/api/sneakers"
 import {
-  MAX_IMAGE_BYTES,
   MAX_IMAGES,
   STATUS_ACTIONS,
   sneakerToForm,
@@ -12,6 +11,7 @@ import {
   type SneakerForm,
 } from "@/features/admin/api/types"
 import { toErrorMessage } from "@/lib/api/errors"
+import { MAX_IMAGE_BYTES, MAX_IMAGE_MB } from "@/lib/image-upload"
 import { colorwayService } from "@/services/admin-services/colorway"
 import { imageService } from "@/services/admin-services/image"
 import { sneakerService } from "@/services/admin-services/sneaker"
@@ -151,7 +151,9 @@ export function useSneakerEditor(initialSneaker: ApiSneaker | null) {
         !ACCEPTED_IMAGE_TYPES.includes(file.type) || file.size > MAX_IMAGE_BYTES
     )
     if (invalid) {
-      setError(`${invalid.name}: solo JPG o PNG de hasta 5 MB`)
+      setError(
+        `${invalid.name} debe ser un JPG o PNG de hasta ${MAX_IMAGE_MB} MB`
+      )
       return
     }
     await run(async (current) => {

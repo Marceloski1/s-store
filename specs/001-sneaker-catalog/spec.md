@@ -61,7 +61,7 @@ Brand 1───* Sneaker *───1 Category
 - **RN-08** El `price_override` de un colorway usa la misma moneda que el `base_price` del sneaker; cambiar la moneda del sneaker no se permite mientras existan overrides en otra moneda.
 - **RN-09** Los importes son no negativos, con como máximo 2 decimales.
 - **RN-10** Las tallas usan el sistema EU, positivas y en múltiplos de 0.5.
-- **RN-11** Como máximo 8 imágenes por sneaker.
+- **RN-11** Como máximo 4 imágenes por sneaker.
 
 ## Criterios de aceptación
 
@@ -85,5 +85,5 @@ Brand 1───* Sneaker *───1 Category
 
 - ~~**PA-01**~~ Resuelta: multi-moneda por sneaker (RF-09, RN-08).
 - ~~**PA-02**~~ Resuelta: solo tallas EU, sin conversión (RN-10).
-- ~~**PA-03**~~ Resuelta en 002-PA-02: máximo 8 imágenes por sneaker, 5 MB por imagen, formatos JPEG, PNG y WebP.
+- ~~**PA-03**~~ Resuelta en 002-PA-02: máximo 4 imágenes por sneaker, 4 MB por imagen, formatos JPEG, PNG y WebP.
 - ~~**PA-04**~~ Resuelta: `archived` sigue visible en gestión y solo se oculta en el catálogo público (003).

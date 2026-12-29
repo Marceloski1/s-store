@@ -7,6 +7,7 @@ import { UploadIcon } from "@workspace/ui/components/icons/upload"
 import { SurfaceTone } from "@workspace/ui/lib/tones"
 
 import { MAX_IMAGES } from "@/features/admin/api/types"
+import { MAX_IMAGE_MB } from "@/lib/image-upload"
 import { AdminPhoto } from "@/features/admin/components/admin-photo"
 import { sectionClass } from "@/features/admin/components/editor-styles"
 import type { ApiImage } from "@/lib/api/types"
@@ -157,7 +158,7 @@ export function PhotosPanel({
             Subir fotos
           </span>
           <span className="text-[11px] text-muted-foreground">
-            JPG o PNG · hasta 5 MB por foto
+            JPG o PNG · hasta {MAX_IMAGE_MB} MB por foto
           </span>
         </button>
 

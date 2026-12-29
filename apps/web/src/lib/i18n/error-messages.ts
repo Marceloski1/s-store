@@ -1,5 +1,6 @@
 import { ErrorCode, Role, SneakerStatus } from "@/lib/api/types"
 import { toEnum } from "@/lib/enums"
+import { MAX_IMAGE_MB } from "@/lib/image-upload"
 import {
   fieldLabel,
   ROLE_LABELS,
@@ -23,7 +24,7 @@ function role(value: string | number | undefined): string {
 const IMAGE_INVALID_REASONS: Partial<Record<string, string>> = {
   UNSUPPORTED_TYPE: "solo se aceptan fotos JPG o PNG",
   EMPTY: "el archivo está vacío",
-  TOO_LARGE: "la foto supera los 5 MB",
+  TOO_LARGE: `la foto supera los ${MAX_IMAGE_MB} MB`,
   CONTENT_MISMATCH: "el contenido no corresponde a una imagen válida",
 }
 

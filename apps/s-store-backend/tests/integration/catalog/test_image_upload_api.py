@@ -65,3 +65,12 @@ def test_missing_file_is_rejected(upload_client: TestClient, image_storage: InMe
 
     assert response.status_code == 422
     assert image_storage.uploaded == []
+
+
+def test_upload_limit_leaves_room_for_multipart_headers(upload_client: TestClient) -> None:
+    image = PNG.ljust(4 * 1024 * 1024, b"\x00")
+    path = "/test-image-uploads"
+    assert upload_client.post(path, files={"file": ("shoe.png", image, "image/png")}).status_code == 201
+    response = upload_client.post(path, files={"file": ("shoe.png", image + b"x", "image/png")})
+    assert response.status_code == 422
+    assert response.json()["params"]["reason"] == "TOO_LARGE"

@@ -78,4 +78,4 @@ Las respuestas 404/409 se declaran en OpenAPI para tipar errores en el frontend 
 ## Riesgos
 
 - Filtros por talla/stock pueden generar N+1 → usar `selectinload` y subconsultas `EXISTS`.
-- Subidas grandes → límite de 5 MB en la capa HTTP (002-T014).
+- Subidas grandes → límite de 4 MB en la capa HTTP (002-T014).

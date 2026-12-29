@@ -83,7 +83,6 @@ export const STATUS_ACTIONS = {
 } as const
 
 export const MAX_IMAGES = 4
-export const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 export const NAME_MAX_LENGTH = 40
 export const DESCRIPTION_MAX_LENGTH = 200
 
