@@ -79,7 +79,7 @@ export function ColorwaysSection({
           type="button"
           disabled={disabled}
           onClick={() => setNewColorway(EMPTY_COLORWAY)}
-          className="flex h-10 items-center gap-2 rounded-lg border border-primary px-3.5 text-sm font-semibold text-primary hover:bg-accent disabled:opacity-60"
+          className="flex h-10 items-center gap-2 rounded-control border border-primary px-3.5 text-sm font-semibold text-primary hover:bg-accent disabled:opacity-60"
         >
           <PlusIcon size={14} strokeWidth={2.3} />
           Añadir color
@@ -147,7 +147,7 @@ export function ColorwaysSection({
             <button
               type="button"
               onClick={() => setExpandedId(colorway.id)}
-              className="h-10 rounded-lg border border-input px-3.5 text-sm font-semibold hover:bg-muted"
+              className="h-10 rounded-control border border-input px-3.5 text-sm font-semibold hover:bg-muted"
             >
               Editar tallas
             </button>
@@ -189,7 +189,7 @@ function ColorwayFields({
               field.onBlur()
               onCommit?.()
             }}
-            className="h-11 w-14 cursor-pointer rounded-lg border border-input bg-background p-1"
+            className="h-11 w-14 cursor-pointer rounded-control border border-input bg-background p-1"
           />
         )}
       />
@@ -285,14 +285,14 @@ function ColorwayForm({
           <button
             type="submit"
             disabled={disabled}
-            className="h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+            className="h-11 rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
           >
             Añadir
           </button>
           <button
             type="button"
             onClick={onCancel}
-            className="h-11 rounded-lg border border-input bg-card px-3 text-sm font-semibold hover:bg-muted"
+            className="h-11 rounded-control border border-input bg-card px-3 text-sm font-semibold hover:bg-muted"
           >
             Cancelar
           </button>
@@ -374,7 +374,7 @@ function ColorwayCard({
                 aria-label="Duplicar este color"
                 disabled={disabled}
                 onClick={onDuplicate}
-                className="flex h-11 w-9 items-center justify-center rounded-lg border border-input bg-card hover:bg-muted disabled:opacity-60"
+                className="flex h-11 w-9 items-center justify-center rounded-control border border-input bg-card hover:bg-muted disabled:opacity-60"
               >
                 <CopyIcon />
               </button>
@@ -389,7 +389,7 @@ function ColorwayCard({
                     void onRemove()
                   }
                 }}
-                className="flex h-11 w-9 items-center justify-center rounded-lg border border-input bg-card text-destructive hover:bg-muted disabled:opacity-60"
+                className="flex h-11 w-9 items-center justify-center rounded-control border border-input bg-card text-destructive hover:bg-muted disabled:opacity-60"
               >
                 <TrashIcon />
               </button>
@@ -445,8 +445,8 @@ function ColorwayCard({
                     }}
                     className={
                       variant.stock === 0
-                        ? "h-11 min-w-0 rounded-lg border border-input bg-muted text-center text-sm font-semibold text-muted-foreground outline-none focus-visible:border-ring"
-                        : "h-11 min-w-0 rounded-lg border border-input bg-background text-center text-sm font-semibold text-foreground outline-none focus-visible:border-ring"
+                        ? "h-11 min-w-0 rounded-control border border-input bg-muted text-center text-sm font-semibold text-muted-foreground outline-none focus-visible:border-ring"
+                        : "h-11 min-w-0 rounded-control border border-input bg-background text-center text-sm font-semibold text-foreground outline-none focus-visible:border-ring"
                     }
                   />
                 </div>
@@ -459,7 +459,7 @@ function ColorwayCard({
             type="button"
             disabled={disabled}
             onClick={() => setNewSize("")}
-            className="flex h-10 w-fit items-center gap-2 rounded-lg border border-dashed border-muted-foreground px-3 text-sm font-semibold text-muted-foreground hover:text-foreground disabled:opacity-60"
+            className="flex h-10 w-fit items-center gap-2 rounded-control border border-dashed border-muted-foreground px-3 text-sm font-semibold text-muted-foreground hover:text-foreground disabled:opacity-60"
           >
             <PlusIcon size={13} strokeWidth={2.3} />
             Añadir talla
@@ -493,14 +493,14 @@ function ColorwayCard({
               type="button"
               disabled={disabled || !!duplicateSize || !validSize}
               onClick={submitNewSize}
-              className="h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+              className="h-11 rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
             >
               Añadir
             </button>
             <button
               type="button"
               onClick={() => setNewSize(null)}
-              className="h-11 rounded-lg border border-input bg-card px-3 text-sm font-semibold hover:bg-muted"
+              className="h-11 rounded-control border border-input bg-card px-3 text-sm font-semibold hover:bg-muted"
             >
               Cancelar
             </button>

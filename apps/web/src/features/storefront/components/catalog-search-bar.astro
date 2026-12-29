@@ -1,4 +1,5 @@
 ---
+import { SelectField } from "@workspace/ui/components/select"
 import { Search } from "lucide-react"
 import {
   CATALOG_SORT_LABELS,
@@ -11,9 +12,9 @@ interface Props {
 const { q, sort } = Astro.props
 ---
 
-<div class="flex flex-wrap gap-3 sm:flex-nowrap lg:w-[60%]">
+<div class="flex flex-wrap gap-3 sm:flex-nowrap lg:w-2/3 xl:w-[60%]">
   <div
-    class="flex h-13 w-full min-w-0 items-center gap-2 rounded-full bg-muted py-1 pr-1 pl-4 focus-within:ring-2 focus-within:ring-ring"
+    class="flex h-12 w-full min-w-0 items-center gap-2 rounded-control bg-muted py-1 pr-1 pl-4 focus-within:ring-2 focus-within:ring-ring"
   >
     <Search size={19} className="shrink-0 text-muted-foreground" />
     <label for="catalog-search" class="sr-only"
@@ -30,26 +31,27 @@ const { q, sort } = Astro.props
     />
     <button
       type="submit"
-      class="h-full shrink-0 rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground hover:bg-primary/90"
+      class="h-full shrink-0 rounded-[5px] bg-primary px-4 text-sm font-bold text-primary-foreground hover:bg-primary/90"
       >Buscar</button
     >
   </div>
-  <div class="flex min-w-0 grow items-center gap-3 sm:shrink-0">
+  <div
+    class="flex w-full min-w-0 items-center gap-2 sm:w-[19rem] sm:shrink-0 sm:gap-3"
+  >
     <label for="catalog-sort" class="text-sm font-medium text-muted-foreground"
       >Ordenar</label
     >
-    <select
+    <SelectField
+      client:load
       id="catalog-sort"
       name="sort"
-      class="h-13 min-w-0 grow rounded-full border border-input bg-card px-3 text-sm font-semibold"
-    >
-      {
-        Object.values(CatalogSort).map((value) => (
-          <option value={value} selected={value === sort}>
-            {CATALOG_SORT_LABELS[value]}
-          </option>
-        ))
-      }
-    </select>
+      defaultValue={sort}
+      submitOnChange
+      options={Object.values(CatalogSort).map((value) => ({
+        value,
+        label: CATALOG_SORT_LABELS[value],
+      }))}
+      className="h-12 font-semibold max-[350px]:px-2 max-[350px]:text-[13px]"
+    />
   </div>
 </div>

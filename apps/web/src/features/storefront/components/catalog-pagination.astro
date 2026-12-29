@@ -11,7 +11,7 @@ const start = Math.max(1, Math.min(query.page - 1, pages - 2))
 const numbers = Array.from({ length: Math.min(3, pages) }, (_, i) => start + i)
 const link = (page: number) => catalogHref(query, { page })
 const style =
-  "grid size-11 place-items-center rounded-full text-sm font-bold hover:bg-muted aria-[current]:bg-primary aria-[current]:text-primary-foreground"
+  "grid size-11 place-items-center rounded-control text-sm font-bold hover:bg-muted aria-[current]:bg-primary aria-[current]:text-primary-foreground"
 ---
 
 <nav

@@ -81,7 +81,7 @@ export function SneakerEditor({
             <button
               type="submit"
               disabled={isSaving}
-              className="h-11 rounded-lg bg-primary px-6 text-sm font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60 sm:self-end"
+              className="h-11 rounded-control bg-primary px-6 text-sm font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60 sm:self-end"
             >
               {isSaving
                 ? "Guardando…"

@@ -13,7 +13,7 @@ type LoginFormProps = {
 
 const labelClass = "text-sm font-semibold text-foreground"
 const inputClass =
-  "h-13 w-full rounded-lg border border-input bg-background px-4 text-base outline-none focus-visible:border-ring aria-invalid:border-destructive"
+  "h-13 w-full rounded-control border border-input bg-background px-4 text-base outline-none focus-visible:border-ring aria-invalid:border-destructive"
 
 export function LoginForm({ nextPath }: LoginFormProps) {
   const { error, isSubmitting, login } = useLogin(nextPath)
@@ -66,7 +66,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
               }
               aria-pressed={showPassword}
               onClick={() => setShowPassword((current) => !current)}
-              className="absolute right-1.5 flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="absolute right-1.5 flex size-11 items-center justify-center rounded-control text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               {showPassword ? (
                 <StrokeIcon size={19} strokeWidth={1.8}>
@@ -94,7 +94,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="flex h-13 items-center justify-center rounded-lg bg-primary text-base font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+        className="flex h-13 items-center justify-center rounded-control bg-primary text-base font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
       >
         {isSubmitting ? "Entrando…" : "Entrar"}
       </button>

@@ -21,7 +21,7 @@ type PhotosPanelProps = {
 }
 
 const smallButtonClass =
-  "flex size-9 items-center justify-center rounded-full border border-input bg-background hover:bg-muted disabled:opacity-40"
+  "flex size-9 items-center justify-center rounded-control border border-input bg-background hover:bg-muted disabled:opacity-40"
 
 export function PhotosPanel({
   images,
@@ -70,13 +70,13 @@ export function PhotosPanel({
                   tone={image.is_primary ? SurfaceTone.TINT : SurfaceTone.SOFT}
                   className={
                     image.is_primary
-                      ? "h-[122px] w-full rounded-lg border-2 border-primary"
-                      : "h-[122px] w-full rounded-lg border border-border"
+                      ? "h-[122px] w-full rounded-control border-2 border-primary"
+                      : "h-[122px] w-full rounded-control border border-border"
                   }
                   glyphClassName="w-[62%]"
                 />
                 {image.is_primary ? (
-                  <span className="flex min-h-10 items-center justify-center rounded-lg bg-accent text-xs font-semibold text-accent-foreground">
+                  <span className="flex min-h-10 items-center justify-center rounded-control bg-accent text-xs font-semibold text-accent-foreground">
                     Principal
                   </span>
                 ) : (
@@ -100,7 +100,7 @@ export function PhotosPanel({
                       onRemove(image.id)
                     }
                   }}
-                  className="absolute top-1.5 right-1.5 flex size-9 items-center justify-center rounded-full border border-input bg-background text-destructive hover:bg-muted disabled:opacity-60"
+                  className="absolute top-1.5 right-1.5 flex size-9 items-center justify-center rounded-control border border-input bg-background text-destructive hover:bg-muted disabled:opacity-60"
                 >
                   <CloseIcon />
                 </button>
@@ -150,7 +150,7 @@ export function PhotosPanel({
           type="button"
           disabled={disabled || isFull}
           onClick={() => fileInput.current?.click()}
-          className="flex h-24 flex-col items-center justify-center gap-1.5 rounded-lg border-[1.5px] border-dashed border-muted-foreground bg-muted/40 hover:bg-muted disabled:opacity-60"
+          className="flex h-24 flex-col items-center justify-center gap-1.5 rounded-control border-[1.5px] border-dashed border-muted-foreground bg-muted/40 hover:bg-muted disabled:opacity-60"
         >
           <UploadIcon className="text-primary" />
           <span className="text-xs font-extrabold tracking-[0.06em] text-primary uppercase">

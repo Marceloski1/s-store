@@ -2,6 +2,7 @@
 
 import {
   createColumnHelper,
+  type RowData,
   tableFeatures,
   useTable,
 } from "@tanstack/react-table"
@@ -18,11 +19,11 @@ import {
 
 export const dataTableFeatures = tableFeatures({})
 
-export function createDataTableHelper<TData>() {
+export function createDataTableHelper<TData extends RowData>() {
   return createColumnHelper<typeof dataTableFeatures, TData>()
 }
 
-type DataTableProps<TData> = {
+type DataTableProps<TData extends RowData> = {
   columns: ReturnType<
     ReturnType<typeof createColumnHelper<typeof dataTableFeatures, TData>>["columns"]
   >
@@ -33,7 +34,7 @@ type DataTableProps<TData> = {
   onPageChange?: (page: number) => void
 }
 
-function DataTable<TData>({ columns, data, className, page, pageCount, onPageChange }: DataTableProps<TData>) {
+function DataTable<TData extends RowData>({ columns, data, className, page, pageCount, onPageChange }: DataTableProps<TData>) {
   const table = useTable({
     features: dataTableFeatures,
     columns,

@@ -1,3 +1,4 @@
+import { SelectField } from "@workspace/ui/components/select"
 import {
   DESCRIPTION_MAX_LENGTH,
   type AdminOption,
@@ -93,18 +94,8 @@ export function SneakerGeneralSection({
             id="brand"
             label="Marca *"
             labelClassName={labelClass}
-            render={({ field, fieldState, control }) => (
-              <select
-                {...control}
-                {...field}
-                className={invalidClass(fieldClass, fieldState.invalid)}
-              >
-                {brands.map((brand) => (
-                  <option key={brand.value} value={brand.value}>
-                    {brand.label}
-                  </option>
-                ))}
-              </select>
+            render={({ field, control }) => (
+              <SelectField {...control} {...field} options={brands} />
             )}
           />
           <SneakerField
@@ -112,18 +103,8 @@ export function SneakerGeneralSection({
             id="category"
             label="Categoría *"
             labelClassName={labelClass}
-            render={({ field, fieldState, control }) => (
-              <select
-                {...control}
-                {...field}
-                className={invalidClass(fieldClass, fieldState.invalid)}
-              >
-                {categories.map((category) => (
-                  <option key={category.value} value={category.value}>
-                    {category.label}
-                  </option>
-                ))}
-              </select>
+            render={({ field, control }) => (
+              <SelectField {...control} {...field} options={categories} />
             )}
           />
           <SneakerField
@@ -132,13 +113,7 @@ export function SneakerGeneralSection({
             label="Para quién *"
             labelClassName={labelClass}
             render={({ field, control }) => (
-              <select {...control} {...field} className={fieldClass}>
-                {genders.map((gender) => (
-                  <option key={gender.value} value={gender.value}>
-                    {gender.label}
-                  </option>
-                ))}
-              </select>
+              <SelectField {...control} {...field} options={genders} />
             )}
           />
         </div>
@@ -167,13 +142,11 @@ export function SneakerGeneralSection({
             label="Moneda *"
             labelClassName={labelClass}
             render={({ field, control }) => (
-              <select {...control} {...field} className={fieldClass}>
-                {currencies.map((currency) => (
-                  <option key={currency} value={currency}>
-                    {currency}
-                  </option>
-                ))}
-              </select>
+              <SelectField
+                {...control}
+                {...field}
+                options={currencies.map((value) => ({ value, label: value }))}
+              />
             )}
           />
           <SneakerField

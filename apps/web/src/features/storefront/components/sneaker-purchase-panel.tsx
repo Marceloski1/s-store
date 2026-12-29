@@ -110,7 +110,7 @@ export function SneakerPurchasePanel({ sneaker }: { sneaker: SneakerDetail }) {
       <div className="flex flex-wrap gap-2">
         <a
           href={whatsappLink(message)}
-          className="flex min-h-13 grow items-center justify-center gap-2 rounded-full bg-primary px-4 text-[15px] font-bold text-primary-foreground hover:bg-primary/90"
+          className="flex min-h-13 grow items-center justify-center gap-2 rounded-control bg-primary px-4 text-[15px] font-bold text-primary-foreground hover:bg-primary/90"
         >
           <WhatsappIcon size={20} />{" "}
           {available ? "Consultar por WhatsApp" : "Consultar reposición"}
@@ -120,7 +120,7 @@ export function SneakerPurchasePanel({ sneaker }: { sneaker: SneakerDetail }) {
           aria-label="Compartir modelo"
           title="Compartir modelo"
           onClick={share}
-          className="grid size-13 place-items-center rounded-full border border-input hover:bg-muted"
+          className="grid size-13 place-items-center rounded-control border border-input hover:bg-muted"
         >
           <ShareIcon />
         </button>

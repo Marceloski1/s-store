@@ -1,3 +1,4 @@
+import { SelectField } from "@workspace/ui/components/select"
 import { ReferenceSort } from "@/lib/api/schema"
 import { Button } from "@workspace/ui/components/button"
 import { fieldClass } from "@/features/admin/components/editor-styles"
@@ -73,16 +74,17 @@ export function NamedResourceManager({
             aria-label={`Buscar ${title.toLowerCase()}`}
             className={`${fieldClass} col-span-2 lg:col-span-1`}
           />
-          <select
+          <SelectField
             aria-label={`Ordenar ${title.toLowerCase()}`}
             name="order"
-            className="h-11 grow rounded-lg border border-input bg-background px-2 text-sm"
-          >
-            <option value="name">Nombre A–Z</option>
-            <option value="name-desc">Nombre Z–A</option>
-            <option value="slug">URL A–Z</option>
-            <option value="slug-desc">URL Z–A</option>
-          </select>
+            className="lg:w-36"
+            options={[
+              { value: "name", label: "Nombre A–Z" },
+              { value: "name-desc", label: "Nombre Z–A" },
+              { value: "slug", label: "URL A–Z" },
+              { value: "slug-desc", label: "URL Z–A" },
+            ]}
+          />
           <Button variant="outline" type="submit">
             Filtrar
           </Button>
@@ -115,22 +117,19 @@ export function NamedResourceManager({
               />
             )}
             {(resource.data.total > 10 || resource.pageSize !== 10) && (
-              <label className="flex items-center justify-end gap-2 text-xs text-muted-foreground">
+              <div className="flex items-center justify-end gap-2 text-xs text-muted-foreground">
                 Ver por página
-                <select
-                  value={resource.pageSize}
-                  onChange={(event) =>
-                    resource.setPageSize(Number(event.target.value))
-                  }
-                  className="h-10 rounded-lg border border-input bg-background px-2 font-semibold text-foreground"
-                >
-                  {[10, 20, 50].map((size) => (
-                    <option key={size} value={size}>
-                      {size}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                <SelectField
+                  aria-label="Ver por página"
+                  value={String(resource.pageSize)}
+                  options={["10", "20", "50"].map((value) => ({
+                    value,
+                    label: value,
+                  }))}
+                  onChange={(value) => resource.setPageSize(Number(value))}
+                  className="h-10 w-20 text-xs"
+                />
+              </div>
             )}
           </>
         )}

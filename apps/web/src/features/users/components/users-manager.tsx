@@ -1,3 +1,4 @@
+import { SelectField } from "@workspace/ui/components/select"
 import { UserCreateForm } from "@/features/users/components/user-create-form"
 import { UsersTable } from "@/features/users/components/users-table"
 import { useUsers } from "@/features/users/hooks/use-users"
@@ -58,34 +59,38 @@ export function UsersManager({
           aria-label="Buscar usuarios"
           placeholder="Nombre o correo"
         />
-        <select name="role" className={fieldClass} aria-label="Filtrar por rol">
-          <option value="">Todos los roles</option>
-          <option value={Role.ADMIN}>Administrador</option>
-          <option value={Role.SUPER_ADMIN}>Superadministrador</option>
-        </select>
-        <select
+        <SelectField
+          name="role"
+          aria-label="Filtrar por rol"
+          options={[
+            { value: "", label: "Todos los roles" },
+            { value: Role.ADMIN, label: "Administrador" },
+            { value: Role.SUPER_ADMIN, label: "Superadministrador" },
+          ]}
+        />
+        <SelectField
           name="active"
-          className={fieldClass}
           aria-label="Filtrar por estado"
-        >
-          <option value="">Todos los estados</option>
-          <option value="true">Activos</option>
-          <option value="false">Inactivos</option>
-        </select>
-        <select
+          options={[
+            { value: "", label: "Todos los estados" },
+            { value: "true", label: "Activos" },
+            { value: "false", label: "Inactivos" },
+          ]}
+        />
+        <SelectField
           name="order"
-          className={fieldClass}
           aria-label="Ordenar usuarios"
-        >
-          <option value="NAME">Nombre A–Z</option>
-          <option value="NAME-desc">Nombre Z–A</option>
-          <option value="EMAIL">Correo A–Z</option>
-          <option value="ROLE">Rol</option>
-          <option value="CREATED_AT-desc">Más recientes</option>
-          <option value="CREATED_AT">Más antiguos</option>
-        </select>
+          options={[
+            { value: "NAME", label: "Nombre A–Z" },
+            { value: "NAME-desc", label: "Nombre Z–A" },
+            { value: "EMAIL", label: "Correo A–Z" },
+            { value: "ROLE", label: "Rol" },
+            { value: "CREATED_AT-desc", label: "Más recientes" },
+            { value: "CREATED_AT", label: "Más antiguos" },
+          ]}
+        />
         <button
-          className="h-11 rounded-lg bg-accent px-5 text-sm font-semibold text-accent-foreground hover:bg-primary hover:text-primary-foreground"
+          className="h-11 rounded-control bg-accent px-5 text-sm font-semibold text-accent-foreground hover:bg-primary hover:text-primary-foreground"
           type="submit"
         >
           Filtrar

@@ -1,4 +1,5 @@
 ---
+import { SelectField } from "@workspace/ui/components/select"
 import { Plus, Search } from "lucide-react"
 import { listAdminSneakers } from "@/features/admin/api/sneakers"
 import { SneakerStatus } from "@/features/admin/api/types"
@@ -110,7 +111,7 @@ const tabs = data
     ]
   : []
 const control =
-  "h-11 min-w-0 rounded-lg border border-input bg-background px-3 text-sm placeholder:text-muted-foreground"
+  "h-11 min-w-0 rounded-control border border-input bg-background px-3 text-sm placeholder:text-muted-foreground"
 ---
 
 <AdminLayout title="Modelos" active={AdminSection.SNEAKERS}>
@@ -118,7 +119,7 @@ const control =
     <a
       slot="actions"
       href="/admin/sneakers/nuevo"
-      class="flex h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground hover:bg-primary/90"
+      class="flex h-11 items-center gap-2 rounded-control bg-primary px-4 text-sm font-bold text-primary-foreground hover:bg-primary/90"
     >
       <Plus size={18} /> Nuevo modelo
     </a>
@@ -135,7 +136,7 @@ const control =
               <a
                 href={href(1, tab.value)}
                 aria-current={tab.value === status ? "page" : undefined}
-                class="flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-1 text-[13px] font-semibold text-muted-foreground hover:text-primary aria-[current]:bg-card aria-[current]:text-primary aria-[current]:shadow-sm sm:px-3 sm:text-sm"
+                class="flex min-h-10 items-center justify-center gap-1.5 rounded-control px-1 text-[13px] font-semibold text-muted-foreground hover:text-primary aria-[current]:bg-card aria-[current]:text-primary aria-[current]:shadow-sm sm:px-3 sm:text-sm"
               >
                 {tab.label}{" "}
                 <span class="text-xs tabular-nums">{tab.count}</span>
@@ -171,33 +172,43 @@ const control =
               class={`${control} w-full pl-10`}
             />
           </label>
-          <select name="brand_id" aria-label="Marca" class={control}>
-            <option value="">Marca</option>
-            {data.references.brands.map((item) => (
-              <option value={item.id} selected={item.id === brand}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-          <select name="category_id" aria-label="Categoría" class={control}>
-            <option value="">Categoría</option>
-            {data.references.categories.map((item) => (
-              <option value={item.id} selected={item.id === category}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-          <select name="orden" aria-label="Ordenar modelos" class={control}>
-            {orders.map((item) => (
-              <option value={item.value} selected={item === order}>
-                {item.label}
-              </option>
-            ))}
-          </select>
+          <SelectField
+            client:load
+            name="brand_id"
+            aria-label="Marca"
+            defaultValue={brand}
+            options={[
+              { value: "", label: "Marca" },
+              ...data.references.brands.map(({ id, name }) => ({
+                value: id,
+                label: name,
+              })),
+            ]}
+          />
+          <SelectField
+            client:load
+            name="category_id"
+            aria-label="Categoría"
+            defaultValue={category}
+            options={[
+              { value: "", label: "Categoría" },
+              ...data.references.categories.map(({ id, name }) => ({
+                value: id,
+                label: name,
+              })),
+            ]}
+          />
+          <SelectField
+            client:load
+            name="orden"
+            aria-label="Ordenar modelos"
+            defaultValue={order.value}
+            options={orders.map(({ value, label }) => ({ value, label }))}
+          />
           <div class="flex flex-wrap items-center gap-2">
             <button
               type="submit"
-              class="h-11 grow rounded-lg bg-accent px-4 text-sm font-bold text-accent-foreground hover:bg-primary hover:text-primary-foreground"
+              class="h-11 grow rounded-control bg-accent px-4 text-sm font-bold text-accent-foreground hover:bg-primary hover:text-primary-foreground"
             >
               Filtrar
             </button>

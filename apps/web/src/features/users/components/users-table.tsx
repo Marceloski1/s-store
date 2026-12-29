@@ -30,7 +30,7 @@ type UsersTableProps = {
 const headerClass =
   "px-3 py-3 text-left text-[11px] font-extrabold tracking-[0.1em] text-muted-foreground uppercase"
 const actionClass =
-  "min-h-10 rounded-lg border border-input bg-card px-2 text-xs font-semibold hover:bg-muted disabled:opacity-60"
+  "min-h-10 rounded-control border border-input bg-card px-2 text-xs font-semibold hover:bg-muted disabled:opacity-60"
 
 export function UsersTable({
   users,
@@ -169,7 +169,7 @@ export function UsersTable({
                             <button
                               type="submit"
                               disabled={disabled}
-                              className="h-10 rounded-lg bg-primary px-3 text-[11px] font-extrabold tracking-[0.06em] text-primary-foreground uppercase hover:bg-primary/90 disabled:opacity-60"
+                              className="h-10 rounded-control bg-primary px-3 text-[11px] font-extrabold tracking-[0.06em] text-primary-foreground uppercase hover:bg-primary/90 disabled:opacity-60"
                             >
                               Guardar
                             </button>

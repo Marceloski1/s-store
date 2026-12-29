@@ -1,11 +1,10 @@
 ---
-import { MapPin, Menu, Search, X } from "lucide-react"
+import { Menu, Search, X } from "lucide-react"
 import { WhatsappIcon } from "@workspace/ui/components/icons/whatsapp"
 import StoreLogo from "@/components/store-logo.astro"
 import ThemeToggle from "@/components/theme-toggle.astro"
 import {
   PRIMARY_WHATSAPP,
-  STORE_HOURS,
   STORE_STYLES,
 } from "@/features/storefront/content/store"
 const catalog = Astro.url.pathname.replace(/\/$/, "") === "/sneakers"
@@ -30,8 +29,6 @@ const links = [
   >Saltar al contenido</a
 >
 <header>
-  <div class="bg-sidebar text-white">
-  </div>
   <div
     class="mx-auto flex max-w-[1680px] items-center gap-1 px-4 py-3 sm:gap-3 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-12 lg:py-4"
   >
@@ -64,11 +61,11 @@ const links = [
           <form
             action="/sneakers"
             role="search"
-            class="mr-2 hidden h-11 items-center rounded-full bg-muted pr-4 focus-within:ring-2 focus-within:ring-ring hover:bg-accent sm:flex lg:hidden xl:flex"
+            class="mr-2 hidden h-11 items-center rounded-control bg-muted pr-4 focus-within:ring-2 focus-within:ring-ring hover:bg-accent sm:flex lg:hidden xl:flex"
           >
             <button
               aria-label="Buscar"
-              class="grid size-11 place-items-center rounded-full hover:bg-accent"
+              class="grid size-11 place-items-center rounded-control hover:bg-accent"
             >
               <Search size={20} />
             </button>
@@ -88,7 +85,7 @@ const links = [
           <a
             href="/sneakers#catalog-search"
             aria-label="Buscar en el catálogo"
-            class="grid size-11 place-items-center rounded-full hover:bg-muted sm:hidden lg:grid xl:hidden"
+            class="grid size-11 place-items-center rounded-control hover:bg-muted sm:hidden lg:grid xl:hidden"
           >
             <Search size={21} />
           </a>
@@ -98,12 +95,12 @@ const links = [
       <a
         href={PRIMARY_WHATSAPP.href}
         aria-label="WhatsApp"
-        class="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
+        class="grid size-11 place-items-center rounded-control bg-primary text-primary-foreground hover:bg-primary/90"
         ><WhatsappIcon size={21} /></a
       >
       <button
         id="nav-open"
-        class="grid size-11 place-items-center rounded-full hover:bg-muted lg:hidden"
+        class="grid size-11 place-items-center rounded-control hover:bg-muted lg:hidden"
         aria-label="Abrir menú"
         aria-haspopup="dialog"
         aria-controls="store-menu"><Menu size={24} /></button
@@ -121,8 +118,9 @@ const links = [
     <form method="dialog">
       <button
         aria-label="Cerrar menú"
-        class="grid size-11 place-items-center rounded-full bg-muted"
-        ><X size={22} /></button>
+        class="grid size-11 place-items-center rounded-control bg-muted"
+        ><X size={22} /></button
+      >
     </form>
   </div>
   <nav

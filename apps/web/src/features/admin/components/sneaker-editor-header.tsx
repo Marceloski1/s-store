@@ -56,7 +56,7 @@ export function SneakerEditorHeader({
               )
                 onChangeStatus()
             }}
-            className="h-11 rounded-lg border border-input bg-card px-4 text-sm font-bold hover:border-primary hover:text-primary disabled:opacity-60"
+            className="h-11 rounded-control border border-input bg-card px-4 text-sm font-bold hover:border-primary hover:text-primary disabled:opacity-60"
           >
             {action.label}
           </button>

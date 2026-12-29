@@ -82,7 +82,7 @@ export function UserCreateForm({ disabled, onSubmit }: UserCreateFormProps) {
         <button
           type="submit"
           disabled={disabled}
-          className="h-11 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60 md:mt-[26px]"
+          className="h-11 rounded-control bg-primary px-5 text-sm font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60 md:mt-[26px]"
         >
           Crear
         </button>
