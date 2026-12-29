@@ -40,3 +40,5 @@ __pycache__/
 
 # vercel
 .vercel
+
+.pnpm-store/

@@ -3,6 +3,7 @@
   "services": {
     "web": {
       "root": "apps/web/",
+      "buildCommand": "pnpm --filter web run build",
       "bindings": [
         {
           "type": "service",

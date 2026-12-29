@@ -1,5 +1,27 @@
 # s-store
 
+## Publicar desde GitHub
+
+Vercel compila el repositorio `Marceloski1/s-store` al recibir nuevos commits en `main`. El proyecto `cs-projects-e6fa2062/s-store-web` publica la web de Astro y la API de FastAPI en el mismo despliegue. Vercel CLI se usa solo para consultar el estado.
+
+Necesitas sesiones activas en GitHub CLI (`gh auth status`) y Vercel CLI (`vercel whoami`). Desde la raíz, con los cambios ya confirmados en `main`, ejecuta
+
+```sh
+pnpm run release
+```
+
+El comando usa la sesión de `gh` para el push de Git y confirma el commit en GitHub. Busca ese mismo commit en Vercel, espera a que el dominio de producción lo sirva y comprueba la portada, la API del catálogo y las imágenes de Astro. Solo envía los commits pendientes. Los archivos sin confirmar quedan en tu equipo.
+
+Para consultar el despliegue del commit local sin enviar cambios o repetir una comprobación tras un corte de red, ejecuta
+
+```sh
+pnpm run release:check
+```
+
+En Vercel, mantén activas las variables de sistema. En Preview y Production la API exige `JWT_SECRET`, usa cookies seguras y lee la configuración del entorno. Configura `DATABASE_URL` y las credenciales de Cloudinary en el proyecto. La conexión privada entre servicios proporciona `API_URL`. Consulta la [guía de Redis](apps/s-store-backend/README.md#redis-en-vercel) para habilitar la caché compartida.
+
+El panel admite fotos de hasta 4 MB para dejar espacio al formulario en las peticiones a Vercel. La web requiere `sharp` en tiempo de ejecución para generar las imágenes de la portada.
+
 ## Desarrollo local con Aspire
 
 Necesitas Docker activo, .NET SDK 10, la CLI de Aspire 13.6.5, Node.js 24, pnpm 10.33.4 y uv con Python 3.14. Docker debe tener disponibles las imágenes `postgres:18-alpine` y `dpage/pgadmin4:latest`. Aspire usa exclusivamente las copias locales de esas imágenes. Para Redis usa `redis:8-alpine` y la descarga solo si falta.
